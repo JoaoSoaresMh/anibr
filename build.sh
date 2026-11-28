@@ -12,4 +12,6 @@ command -v go >/dev/null || {
 
 mkdir -p bin
 go build -trimpath -ldflags '-s -w' -o bin/ani-menu ./cmd/ani-menu
-printf 'build: bin/ani-menu (%s)\n' "$(du -h bin/ani-menu | cut -f 1)"
+go build -trimpath -ldflags '-s -w' -o bin/ani-home ./cmd/ani-home
+printf 'build: bin/ani-menu (%s), bin/ani-home (%s)\n' \
+    "$(du -h bin/ani-menu | cut -f 1)" "$(du -h bin/ani-home | cut -f 1)"

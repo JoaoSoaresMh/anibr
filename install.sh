@@ -21,6 +21,7 @@ fi
 ln -sfn "$root/bin/ani" "$dest/ani"
 ln -sfn "$menu" "$dest/ani-menu"
 
-printf 'instalado:\n  %s -> %s\n  %s -> %s\n' \
+printf 'instalado:\n  %s -> %s\n  %s -> %s\n  home: %s\n' \
     "$dest/ani" "$root/bin/ani" \
-    "$dest/ani-menu" "$menu"
+    "$dest/ani-menu" "$menu" \
+    "$root/bin/ani-home"

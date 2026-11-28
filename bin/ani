@@ -97,4 +97,10 @@ if [ "$genre_mode" = 1 ]; then
     exec "$ani_cli" -S 1 ${args[@]+"${args[@]}"} "$title"
 fi
 
+# Sem argumentos: abre a home; se o binário não existir, cai no ani-cli.
+if [ ${#args[@]} -eq 0 ] && [ -x "$root/bin/ani-home" ]; then
+    export ANCCI_ANI="${ANCCI_ANI:-$root/bin/ani}"
+    exec "$root/bin/ani-home"
+fi
+
 exec "$ani_cli" ${args[@]+"${args[@]}"}
