@@ -1,0 +1,80 @@
+# Módulo: Home
+
+## O que é
+
+A home aberta por `ani` sem argumentos: cabeçalho **ANI CLI**, busca, filtros, Continuar/Populares/Gêneros, mouse e hand-off para o ani-cli.
+
+## Para que serve
+
+Dar uma porta de entrada única e descobrível, sem decorar flags. `ani "título"` continua indo direto à busca; a home cuida da navegação e dos filtros.
+
+## Onde está
+
+- `cmd/ani-home/main.go` — entrada, fetcher e programa Bubble Tea
+- `internal/miruro/` — cliente, `curl-impersonate`, parser de `/search`, paginação
+- `internal/store/` — histórico (`ani-hsts`) e configuração (`config.json`)
+- `internal/ui/home.go`, `home_layout.go`, `home_view.go` — modelo, hit-testing e render
+- `tests/home_e2e.py`, `tests/fixtures/home-*.html` — e2e por pty e fixtures
+- `bin/ani` — abre a home quando não há argumentos; fallback para ani-cli
+
+## Do que depende
+
+- [[Modulo Camada Miruro]] — busca e formato dos itens
+- [[Modulo Generos]] — lista canônica de gêneros
+- [[Modulo Player Wrapper]] — reprodução após o hand-off
+- `curl-impersonate` e `miruro.cx`
+- [[ADR-006 Home ANI CLI faseada]] e [[ADR-007 Idioma como preferencia no detalhe]]
+
+## Quem depende dele
+
+- [[Plano da Interface Principal]] — Fase A
+- [[Plano de Implementacao]] — Fase 4
+- [[Plano de Testes]] — unitários e e2e
+
+---
+
+## Como funciona
+
+### 1. Entrada
+
+`bin/ani` sem argumentos executa `bin/ani-home` (se existir) e exporta `ANCCI_ANI` para o hand-off. Com qualquer argumento (`ani "x"`, `-c`, `-V`, `--genre`), o caminho antigo continua. Sem o binário da home, cai no ani-cli.
+
+### 2. Tela
+
+Abas **Continuar**, **Populares/Resultados** e **Gêneros**; busca no topo; chips de gênero, ordenação e idioma; lista + detalhe; rodapé. `Tab`/`1 2 3` trocam de aba, `/` foca a busca, `o` cicla a ordem, `l` o idioma, `?` mostra a ajuda.
+
+### 3. Busca e filtros
+
+A busca usa `q`; o gênero usa `genres`; o cursor vem de `nextCursor`. Ordenação (Populares, Título, Nota, Ano) é aplicada **no cliente** sobre os 24 itens, porque o servidor só aceita o padrão, `title` e `duration`. A digitação tem debounce de 280 ms e descarta respostas antigas por geração.
+
+### 4. Idioma
+
+O chip é uma **preferência** (PT-BR > English), salva em `~/.config/ani-cli-ui/config.json`. A Fase A não filtra o catálogo nem troca a faixa; a aplicação no player é a Fase B. Ver [[ADR-007 Idioma como preferencia no detalhe]].
+
+### 5. Hand-off
+
+Ao abrir um anime, a home chama `ani -S 1 "<título>"` com `ANI_CLI_EXACT=1`, via `tea.ExecProcess` (a TUI é suspensa e retomada). “Continuar” adiciona `-e <episódio>`. Se o título exato falhar, vale a limitação de títulos duplicados do [[Modulo Generos]].
+
+### 6. Mouse
+
+`tea.WithMouseCellMotion`; o layout calcula regiões para busca, abas, chips e linhas. Clique seleciona; clique na linha já selecionada abre. Roda do mouse move o cursor. O layout é recalculado a cada resize.
+
+### 7. Dados e cache
+
+`miruro.Client` usa `curl-impersonate` em produção e `ANI_HOME_SOURCE` (arquivo HTML) nos testes. O parser extrai ID, título (inglês → romaji), formato, status, episódios, nota, ano e descrição. A home carrega 24 itens por vez; paginação por cursor ainda não está na UI.
+
+## O que pode quebrar se for alterado
+
+1. **Parser do Miruro**: o HTML é JS-like; uma mudança de campo derruba títulos/metadados. Use as fixtures e rode `go test ./internal/miruro`.
+2. **Hand-off por título**: `ANI_CLI_EXACT` depende do título exibido; títulos duplicados ou com `+` podem falhar.
+3. **stdout da home**: a home não usa o contrato do menu; se ela imprimir algo no stdout, não quebra o ani-cli, mas polui o terminal após sair.
+4. **Mouse**: as coordenadas vêm 0-based do Bubble Tea; mudar o layout sem atualizar `homeLayout` desalinha os cliques.
+5. **Idioma**: o chip salva preferência, mas não troca áudio/legenda na Fase A; prometer isso quebra a expectativa.
+6. **Histórico**: títulos antigos podem não casar no `ANI_CLI_EXACT`; o `ani-hsts` não guarda o ID do Miruro.
+
+## Arquivos Relacionados
+
+- `cmd/ani-home/main.go` — [[Modulo Home]]
+- `bin/ani` — [[Mapa de Arquivos]]
+- `docs/05-Decisoes/ADR-006 Home ANI CLI faseada.md` — [[ADR-006 Home ANI CLI faseada]]
+- `tests/home_e2e.py` — [[Plano de Testes]]

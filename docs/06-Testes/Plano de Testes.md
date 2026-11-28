@@ -56,6 +56,7 @@ Asserções mínimas:
 - `internal/ui`: filtro incremental, escolha, cancelamento, navegação (`j/k/g/G`), marcas de episódios em ordem original, ajuda e renderização em largura normal/estreita.
 - `tests/player.sh`: wrapper do mpv, flag `extension_picky=0` e exportação em `bin/ani`.
 - `tests/genres.sh`: lista, parser, normalização, encadeamento e conflito de flags.
+- `internal/ui/home_test.go`: layout, mouse, ordenação, busca, idioma e histórico.
 
 ### 3. Teste de fumaça (com rede, sem vídeo)
 
@@ -74,32 +75,31 @@ Asserções mínimas:
 3. `Pós-episódio` → digita `quit` + `⏎`.
 4. Verifica `rc=0`, stdout limpo e URL/título/referrer no player falso.
 
-É o único teste que exercita teclado. O gênero tem harness próprio: `tests/genre_e2e.py Sci-Fi` e `--picker Sci-Fi`. Sem rede, rode só os offline.
+É o único teste que exercita teclado. Gênero e home têm harness próprio: `tests/genre_e2e.py Sci-Fi` e `tests/home_e2e.py keys|mouse`. Sem rede, rode só os offline.
 
 ### 5. Checklist pós-atualização
 1. `pacman -Q ani-cli` — comparar com a versão testada.
 2. `diff /usr/bin/ani-cli .upstream/ani-cli/ani-cli` — ver o que mudou.
 3. `go test ./... && go vet ./...`.
-4. Reexecutar contrato, player, gêneros, fumaça e (se possível) e2e.
+4. Reexecutar contrato, player, gêneros, home, fumaça e (se possível) e2e.
 5. Atualizar [[Contrato do Menu]] se `menu()`/`nth()` mudarem.
 6. Registrar a versão validada em [[Plano de Implementacao]].
 
-### 6. Resultado das Fases 1A, 1B, 1C e 1D (28/11/2026)
+### 6. Resultado das Fases 1A–1D + Fase A (28/11/2026)
 
 ```bash
-go test ./...            # protocolo + modelo — OK
-go vet ./...             # limpo
+go test ./... && go vet ./...   # OK
 tests/contract.sh        # 2 implementações × 9 verificações — OK
 tests/player.sh          # wrapper + exportação — OK
 tests/genres.sh          # 12 verificações offline — OK
 tests/smoke.sh naruto    # 5 verificações com rede — OK
 tests/e2e.py naruto      # 3 telas + player + saída limpa — OK
 mpv real (120 quadros)   # h264 + aac, sem 403 — OK
-tests/genre_e2e.py Sci-Fi # pty + rede + seletor — OK
+tests/genre_e2e.py + home_e2e.py # pty — OK
 pacman -Qkk ani-cli      # pacote íntegro
 ```
 
-Cobertura real: linha completa de anime, episódio isolado, qualidade, pós-play, título com espaços, prompt fora do stdout, modo texto, cancelamento, fontes resolvidas, player chamado com URL/título/referrer, menu pós-play aberto, navegação por teclas, marcas de episódios, saída limpa e decodificação de vídeo/áudio.
+Cobertura real: linha completa de anime, episódio isolado, qualidade, pós-play, título com espaços, prompt fora do stdout, modo texto, cancelamento, fontes resolvidas, player chamado com URL/título/referrer, menu pós-play aberto, navegação por teclas, marcas de episódios, saída limpa, decodificação de vídeo/áudio, home com teclado/mouse e hand-off.
 
 ### 7. Testes que não faremos agora
 - Fora do escopo atual: reprodução contínua real, download completo, Windows/macOS/Termux e fallback `dmenu`/`rofi` (não instalados).

@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceita (planejamento da Fase A).
+Aceita e implementada (Fase A).
 
 ## Contexto
 

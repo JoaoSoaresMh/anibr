@@ -2,6 +2,7 @@
 
 Interface própria para o [ani-cli](https://github.com/pystardust/ani-cli) 5.2, em Go + [Bubble Tea](https://github.com/charmbracelet/bubbletea), instalada **por cima** do pacote do sistema. O `/usr/bin/ani-cli` não é editado: a UI pluga no contrato `ANI_CLI_MENU` e continua funcionando depois de `paru -Syu`.
 
+- Home **ANI CLI** (`ani` sem argumentos) com busca, gênero, ordenação, Continuar/Populares e mouse
 - Lista de animes + painel de detalhes
 - Busca incremental no topo
 - Paleta Ayaka (a mesma do kitty)
@@ -21,7 +22,7 @@ Interface própria para o [ani-cli](https://github.com/pystardust/ani-cli) 5.2, 
 
 ```bash
 cd ~/Projetos/ani-cli-ui
-./install.sh          # compila bin/ani-menu e cria os symlinks em ~/.local/bin
+./install.sh          # compila bin/ani-menu e bin/ani-home, cria os symlinks
 ```
 
 Garanta que `~/.local/bin` está no `PATH` (o fish já adiciona). Confira:
@@ -36,7 +37,8 @@ Sem Go, o instalador usa `src/ani-menu.sh` (fzf tematizado).
 ## Usar
 
 ```bash
-ani "naruto"         # busca e abre a UI
+ani                  # abre a home ANI CLI
+ani "naruto"         # busca e abre a UI direto
 ani -c               # continuar de onde parou
 ani -e 5-8 "naruto"  # intervalo de episódios
 ani -d "naruto"      # baixar em vez de tocar
@@ -45,9 +47,22 @@ ani --genre Sci-Fi   # ir direto aos animes do gênero
 ani --dub "naruto"   # pedir a trilha dublada
 ```
 
-`ani-cli` direto continua usando o fzf padrão; a UI nova só entra pelo wrapper `ani`.
+`ani` sem argumentos abre a home; com argumentos, o comportamento direto é preservado. `ani-cli` direto continua usando o fzf padrão.
 
 > `-S N` escolhe o N-ésimo resultado do anime **sem abrir o menu de animes**. É útil para scripts e para o smoke test.
+
+## Home ANI CLI
+
+`ani` sem argumentos abre a home:
+
+- **Continuar**: últimos animes do `ani-hsts`; `⏎` retoma no episódio.
+- **Populares**: 24 resultados do Miruro, com nota/ano/episódios no detalhe.
+- **Gêneros**: os 18 gêneros do AniList; escolher um filtra os resultados.
+- **Busca**: `/` foca o campo; digitar busca com debounce.
+- **Filtros**: gênero, ordenação (Populares/Título/Nota/Ano) e idioma (PT-BR/English).
+- **Mouse**: clique seleciona; clique na linha já selecionada abre; roda do mouse rola.
+
+`↑↓/jk` mover · `/` buscar · `Tab`/`1 2 3` abas · `o` ordenar · `l` idioma · `⏎` abrir · `r` recarregar · `?` ajuda · `q` sair.
 
 ## Buscar por gênero
 
@@ -67,7 +82,9 @@ Limitações: só a primeira página (24 títulos), o encadeamento usa o **títu
 
 Ou seja: dublagem existe na fonte (em JJK há inglês, português, espanhol, francês, alemão, italiano, russo e árabe), mas hoje não dá para escolher PT-BR pelo ani-cli. Para isso seria preciso filtrar áudio/legenda por idioma — patch/fork ou um resolvedor próprio.
 
-## Atalhos
+A home salva a preferência (`PT-BR` > `English`) em `~/.config/ani-cli-ui/config.json`; a aplicação no player entra na Fase B. Hoje `--dub` continua escolhendo o idioma pelo provedor.
+
+## Atalhos dos menus
 
 | Tecla | Ação |
 |---|---|
@@ -85,22 +102,27 @@ Ou seja: dublagem existe na fonte (em JJK há inglês, português, espanhol, fra
 ## Desenvolvimento
 
 ```text
+cmd/ani-home/        home ANI CLI (busca/filtros/mouse/hand-off)
 cmd/ani-menu/        entrada: stdin -> itens, /dev/tty -> TUI, stdout -> seleção
 internal/menu/       protocolo ANI_CLI_MENU (argv, telas, filtro, modo texto)
-internal/ui/         modelo Bubble Tea, tema, layout e testes
+internal/miruro/     busca/parser do Miruro via curl-impersonate
+internal/store/      histórico (ani-hsts) e configuração
+internal/ui/         TUI: menus, home, tema e testes
 src/ani-menu.sh      protótipo fzf (fallback e oráculo de paridade)
 src/ani-mpv          wrapper do mpv (segmentos HLS com extensão falsa)
 src/ani-genres       lista de gêneros e busca no Miruro
-tests/               fixtures, contrato, player, smoke, e2e por pty
+tests/               fixtures, contrato, player, gêneros, home, e2e por pty
 docs/                vault Obsidian com o mapa completo do projeto
 ```
 
 ```bash
-./build.sh                 # bin/ani-menu
+./build.sh                 # bin/ani-menu + bin/ani-home
 go test ./... && go vet ./...
 tests/contract.sh          # offline, roda nas duas implementações
 tests/player.sh            # wrapper do mpv e exportação
 tests/genres.sh            # parser, normalização e encadeamento do gênero
+tests/home_e2e.py keys     # home offline: teclado
+tests/home_e2e.py mouse    # home offline: clique
 tests/genre_e2e.py Sci-Fi  # pty + rede: gênero, escolha e player
 tests/smoke.sh naruto      # rede, player falso
 tests/e2e.py naruto        # pty + rede: animes -> episódios -> player -> pós-play
@@ -130,3 +152,5 @@ wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.3
 ```bash
 ~/Projetos/ani-cli-ui/src/ani-genres search "Sci-Fi"
 ```
+
+**`ani` sem argumentos não abre a home.** Rode `./build.sh` (ou `./install.sh`) para gerar `bin/ani-home`. Sem o binário, o wrapper cai no ani-cli antigo.

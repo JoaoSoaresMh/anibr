@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceita (Fase A).
+Aceita (preferência na Fase A; reprodução na Fase B).
 
 ## Contexto
 

@@ -57,21 +57,20 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 | `bin/ani-menu` | 1B | binário gerado, **ignorado no git** |
 | `build.sh` | 1B | compila o binário |
 | `install.sh` | 1A | build + symlinks em `~/.local/bin` |
-| `tests/` | 1A/1B/1C/1D | fixtures, contrato, smoke, player, gêneros, e2e e stubs |
+| `tests/` | 1A/1B/1C/1D | fixtures, contrato, smoke, player, gêneros, home, e2e e stubs |
 | `tests/genres.sh` | 1D | parser offline; `genre_e2e.py` valida o fluxo por pty |
 | `.gitignore` | — | ignora `.upstream/`, `bin/ani-menu`, temporários |
 | `~/.local/bin/ani` | 1A | symlink para `bin/ani` |
 | `~/.local/bin/ani-menu` | 1B | symlink para o binário Go |
 
-### 2b. Home ANI CLI (planejada, Fase A)
+### 2b. Home ANI CLI (Fase A concluída)
 
 | Caminho | Ação | Papel |
 |---|---|---|
-| `cmd/ani-home/main.go` | criar | entrada; stdout só para o hand-off |
-| `internal/miruro/` + `internal/home/` | criar | busca/filtros/cursor, parser e TUI |
-| `bin/ani-home` | gerar | binário (ignorado no git) |
-
-Player/store ficam para as Fases B/C; fixtures e e2e em `tests/home*`. Ver [[Plano da Interface Principal]].
+| `cmd/ani-home/main.go` | criado | entrada; hand-off via `tea.ExecProcess` |
+| `internal/miruro/` + `internal/home/` | criado | busca/filtros/cursor, parser e TUI |
+| `internal/store/` | criado | histórico/config; player na Fase B — [[Modulo Home]] |
+| `bin/ani-home` | gerado | binário (ignorado no git) |
 
 Dependência de build: `go 1.24+` (máquina tem 1.27.1), Bubble Tea `v1.3.10`, Lip Gloss `v1.1.0`.
 

@@ -14,7 +14,7 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 - Fase 1D **concluída**: busca por gênero com `ani --genre [gênero]` (seletor na TUI) via `src/ani-genres`; sem fork. Ver [[Modulo Generos]].
 - Limitação upstream: temporadas sem episódios no Miruro (ex.: Frieren 3rd Season) morrem com `Invalid episode selection`; escolher outra entrada. Ver [[Modulo Camada Miruro]].
 - Idiomas: `--dub` existe, mas o ani-cli não escolhe o idioma; legendas saem sempre em inglês. Ver [[Modulo Camada Miruro]].
-- Home “ANI CLI” **planejada e aprovada**: `ani` sem argumentos abre a home; Fase A entrega busca/filtros/mouse/hand-off. Ver [[Plano da Interface Principal]].
+- Home “ANI CLI” **Fase A concluída**: `ani` sem argumentos abre a home com busca/gênero/ordenação, preferência de idioma, mouse, Continuar/Populares/Gêneros e hand-off. Ver [[Modulo Home]].
 - Ambiente: o sink padrão do PipeWire estava mudo/0% e foi desmutado a 30% em 28/11/2026 (não é código).
 - Testes: `go test ./...`, contrato nas duas implementações, smoke com player falso, `tests/player.sh` e e2e por pty — todos verdes em 28/11/2026.
 - Go 1.27.1 instalado; módulo declara `go 1.24.0`.
@@ -33,6 +33,7 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 - [[Modulo UI Prototipo]]: protótipo da Fase 1A (fzf + Ayaka), mantido como fallback e oráculo de paridade.
 - [[Modulo Player Wrapper]]: `src/ani-mpv`, que corrige os segmentos HLS com extensão falsa.
 - [[Modulo Generos]]: `ani --genre`, lista de gêneros e busca no Miruro sem fork.
+- [[Modulo Home]]: home ANI CLI, busca/filtros, mouse, hand-off e preferência de idioma.
 - [[Modulo Camada Miruro]]: scraping (busca, episódios, m3u8, tracks) e formato dos IDs.
 - [[Modulo Reproducao e Download]]: seleção de qualidade, montagem do comando do player e download.
 - [[Modulo Historico]]: arquivo `~/.local/state/ani-cli/ani-hsts` e re-resolução de IDs.

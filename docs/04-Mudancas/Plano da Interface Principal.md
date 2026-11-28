@@ -62,22 +62,24 @@ Componentes: `internal/miruro` (HTTP, parser, fixtures), `internal/home` (Bubble
 
 ### 5. Idiomas
 
-Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > EN), não um filtro de catálogo. Ao abrir um título, o detalhe busca o watch page (1 requisição), lista áudio/legenda disponíveis e aplica a preferência; se faltar, cai para inglês e avisa. Esconder títulos sem o idioma exigiria 24 watch pages e cache; fica fora da v1 (Fase C, se desejado).
+Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > EN), não um filtro de catálogo. Na Fase A ele apenas salva a preferência; na Fase B, ao abrir um título, o detalhe busca o watch page (1 requisição), lista áudio/legenda disponíveis e aplica a escolha; se faltar, cai para inglês e avisa. Esconder títulos sem o idioma exigiria 24 watch pages e cache; fica fora da v1 (Fase C, se desejado).
 
 ### 6. Fases
 
-- **A — Home**: busca título/gênero, ordenação, preferência de idioma, Continuar/Populares/Gêneros, mouse, hand-off; `ani "x"` direto preservado.
+- **A — Home (concluída)**: busca título/gênero, ordenação, preferência de idioma, Continuar/Populares/Gêneros, mouse, hand-off; `ani "x"` direto preservado.
 - **B — Detalhe rico**: episódios, idiomas de áudio/legenda, qualidade e player no app; fallback.
 - **C — Escala**: histórico próprio/continuar completo, carga incremental por cursor, cache e capas opcionais no kitty.
 - **D — Upstream**: `--json` ou fork mínimo se os dados do watch page não bastarem.
 
-### 7. Próximos passos (Fase A)
+### 7. Entregue na Fase A
 
-- `cmd/ani-home` + `bin/ani-home`; `bin/ani` sem argumentos executa a home (fallback para ani-cli se o binário não existir).
-- `internal/miruro`: busca com `q`/`genres`/`sort`/`cursor` e fixtures HTML.
-- `internal/home`: Continuar/Populares/Gêneros, filtros, mouse e hand-off.
-- Histórico: ler `ani-hsts` para “Continuar”; resolvedor por título exato.
-- Testes: Go (parser/filtros), view/hit-test e e2e por pty.
+- [x] `cmd/ani-home` + `bin/ani-home`; `bin/ani` sem argumentos abre a home (fallback para ani-cli).
+- [x] `internal/miruro`: busca com `q`/`genres`/`cursor`, parser e fixtures HTML.
+- [x] `internal/ui/home*`: Continuar/Populares/Gêneros, filtros, mouse e hand-off.
+- [x] Histórico: lê `ani-hsts` para “Continuar”; resolvedor por título exato.
+- [x] Testes: Go (parser/filtros/layout/mouse) e `tests/home_e2e.py` (teclado e mouse).
+
+Próximo: **Fase B** — detalhe com episódios/idiomas e reprodução em PT-BR.
 
 ## O que pode quebrar se for alterado
 
@@ -93,4 +95,5 @@ Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > E
 - `docs/00-Projeto.md` — [[00-Projeto]]
 - `docs/04-Mudancas/Plano de Implementacao.md` — [[Plano de Implementacao]]
 - `docs/02-Modulos/Modulo Generos.md` — [[Modulo Generos]]
+- `docs/02-Modulos/Modulo Home.md` — [[Modulo Home]]
 - `docs/06-Testes/Plano de Testes.md` — [[Plano de Testes]]
