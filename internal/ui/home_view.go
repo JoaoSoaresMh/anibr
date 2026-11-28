@@ -77,14 +77,14 @@ func (m HomeModel) homeSearchLine(width int) string {
 func (m HomeModel) homeTabsLine(l homeLayout) string {
 	var b strings.Builder
 	b.WriteString(" ")
-	for i, tab := range []HomeTab{HomeContinue, HomePopular, HomeGenres} {
+	for i, tab := range []HomeTab{HomeContinue, HomePopular, HomeNew, HomeGenres} {
 		label := " " + m.tabLabel(tab) + " "
 		if m.tab == tab {
 			b.WriteString(styleSelected.Render(label))
 		} else {
 			b.WriteString(styleChip.Render(label))
 		}
-		if i < 2 {
+		if i < 3 {
 			b.WriteString(" ")
 		}
 	}
@@ -102,7 +102,7 @@ func (m HomeModel) homeChipsLine(l homeLayout) string {
 	}
 	line := " " +
 		genreStyle.Render(" Gênero: "+m.genreLabel()+" ") + " " +
-		orderStyle.Render(" Ordem: "+m.order.Label()+" ") + " " +
+		orderStyle.Render(" Ordem: "+m.orderLabel()+" ") + " " +
 		styleChipActive.Render(" Idioma: "+store.LanguageLabel(m.language)+" ")
 	return fit(line, l.Width)
 }
@@ -183,6 +183,9 @@ func (m HomeModel) homeRowText(index int) string {
 		}
 		anime := items[index]
 		parts := []string{anime.Title}
+		if m.tab == HomeNew && !anime.StartDate.IsZero() {
+			parts = append(parts, anime.StartDate.Format("02/01"))
+		}
 		if anime.Year > 0 {
 			parts = append(parts, fmt.Sprintf("%d", anime.Year))
 		}
@@ -239,6 +242,9 @@ func (m HomeModel) homeDetail(width, rows int) string {
 		if anime.Format != "" {
 			meta = append(meta, anime.Format)
 		}
+		if m.tab == HomeNew && !anime.StartDate.IsZero() {
+			meta = append(meta, "Lançamento "+anime.StartDate.Format("02/01/2006"))
+		}
 		if anime.Year > 0 {
 			meta = append(meta, fmt.Sprintf("%d", anime.Year))
 		}
@@ -286,7 +292,7 @@ func (m HomeModel) homeHelpView() string {
 	rows := [][2]string{
 		{"↑ ↓ / j k", "mover"},
 		{"/ ou i", "buscar"},
-		{"Tab / 1 2 3", "seções"},
+		{"Tab / 1 2 3 4", "seções"},
 		{"⏎", "abrir / ver gênero"},
 		{"o / l", "ordenação / idioma"},
 		{"r", "recarregar"},

@@ -95,7 +95,7 @@ func (m HomeModel) layout() homeLayout {
 	l.Search = homeRegion{Kind: homeRegionSearch, X0: 0, Y0: 1, X1: w, Y1: 2}
 
 	x := 1
-	for i, tab := range []HomeTab{HomeContinue, HomePopular, HomeGenres} {
+	for i, tab := range []HomeTab{HomeContinue, HomePopular, HomeNew, HomeGenres} {
 		label := " " + m.tabLabel(tab) + " "
 		width := lipgloss.Width(label)
 		l.Tabs = append(l.Tabs, homeRegion{
@@ -111,7 +111,7 @@ func (m HomeModel) layout() homeLayout {
 		label string
 	}{
 		{homeRegionGenre, " Gênero: " + m.genreLabel() + " "},
-		{homeRegionOrder, " Ordem: " + m.order.Label() + " "},
+		{homeRegionOrder, " Ordem: " + m.orderLabel() + " "},
 		{homeRegionLang, " Idioma: " + store.LanguageLabel(m.language) + " "},
 	}
 	for _, chip := range chips {

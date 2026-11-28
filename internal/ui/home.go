@@ -7,11 +7,13 @@ import (
 	"os"
 	"os/exec"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 
+	"github.com/joaoh/ani-cli-ui/internal/anilist"
 	"github.com/joaoh/ani-cli-ui/internal/miruro"
 	"github.com/joaoh/ani-cli-ui/internal/store"
 )
@@ -22,8 +24,23 @@ type HomeTab int
 const (
 	HomeContinue HomeTab = iota
 	HomePopular
+	HomeNew
 	HomeGenres
 )
+
+// homeSource diz de onde veio a lista atual.
+type homeSource int
+
+const (
+	homeSourcePopular homeSource = iota
+	homeSourceSearch
+	homeSourceNew
+)
+
+// StartDateProvider descobre datas de lançamento (AniList na produção).
+type StartDateProvider interface {
+	StartDates(ctx context.Context, ids []int) (map[int]time.Time, error)
+}
 
 // HomeOrder é a ordenação aplicada no cliente sobre os itens carregados.
 type HomeOrder int
@@ -66,6 +83,8 @@ type homeSearchMsg struct {
 	gen      int
 	items    []miruro.Anime
 	pageInfo miruro.PageInfo
+	source   homeSource
+	note     string
 	err      error
 }
 
@@ -90,6 +109,8 @@ type HomeModel struct {
 
 	items    []miruro.Anime
 	pageInfo miruro.PageInfo
+	source   homeSource
+	dates    StartDateProvider
 
 	cursor int
 	offset int
@@ -116,6 +137,7 @@ func NewHome(client *miruro.Client, history []store.HistoryEntry, cfg store.Conf
 		language: language,
 		tab:      HomePopular,
 		order:    HomeOrderPopular,
+		dates:    anilist.NewClient(),
 		loading:  true,
 		reqGen:   1,
 	}
@@ -129,18 +151,114 @@ func (m HomeModel) Init() tea.Cmd {
 func (m HomeModel) fetchCmd() tea.Cmd {
 	gen := m.reqGen
 	client := m.client
+	dates := m.dates
+	newTab := m.tab == HomeNew
+	now := time.Now()
+
 	params := miruro.SearchParams{Query: m.query, Genre: m.genre}
+	source := homeSourceSearch
+	if newTab {
+		season, year := currentSeason(now)
+		params = miruro.SearchParams{
+			Season:   season,
+			YearFrom: strconv.Itoa(year),
+			YearTo:   strconv.Itoa(year),
+		}
+		source = homeSourceNew
+	} else if m.query == "" && m.genre == "" {
+		source = homeSourcePopular
+	}
+
 	if client == nil {
 		return func() tea.Msg {
-			return homeSearchMsg{gen: gen, err: errors.New("cliente do Miruro indisponível")}
+			return homeSearchMsg{gen: gen, source: source, err: errors.New("cliente do Miruro indisponível")}
 		}
 	}
+
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 		defer cancel()
 		res, err := client.Search(ctx, params)
-		return homeSearchMsg{gen: gen, items: res.Items, pageInfo: res.Page, err: err}
+		if err != nil {
+			return homeSearchMsg{gen: gen, source: source, err: err}
+		}
+
+		items := res.Items
+		note := ""
+		if newTab && dates != nil {
+			ids := make([]int, 0, len(items))
+			for _, item := range items {
+				if id, err := strconv.Atoi(item.AniListID); err == nil {
+					ids = append(ids, id)
+				}
+			}
+			dateMap, dateErr := dates.StartDates(ctx, ids)
+			if dateErr != nil {
+				note = "ordem por popularidade (AniList indisponível)"
+			} else {
+				items, note = sortNewItems(items, dateMap, now)
+			}
+		}
+		return homeSearchMsg{gen: gen, items: items, pageInfo: res.Page, source: source, note: note}
 	}
+}
+
+func currentSeason(now time.Time) (string, int) {
+	year := now.Year()
+	switch now.Month() {
+	case time.January, time.February, time.March:
+		return "WINTER", year
+	case time.April, time.May, time.June:
+		return "SPRING", year
+	case time.July, time.August, time.September:
+		return "SUMMER", year
+	default:
+		return "FALL", year
+	}
+}
+
+func sortNewItems(items []miruro.Anime, dates map[int]time.Time, now time.Time) ([]miruro.Anime, string) {
+	if len(dates) == 0 {
+		return items, "ordem por popularidade (sem datas)"
+	}
+
+	out := make([]miruro.Anime, 0, len(items))
+	dated := 0
+	for _, item := range items {
+		if id, err := strconv.Atoi(item.AniListID); err == nil {
+			if date, ok := dates[id]; ok {
+				item.StartDate = date
+				dated++
+				if date.After(now) {
+					continue
+				}
+			}
+		}
+		out = append(out, item)
+	}
+	if dated == 0 {
+		return items, "ordem por popularidade (sem datas)"
+	}
+
+	sort.SliceStable(out, func(i, j int) bool {
+		left, right := out[i].StartDate, out[j].StartDate
+		if !left.Equal(right) {
+			if left.IsZero() {
+				return false
+			}
+			if right.IsZero() {
+				return true
+			}
+			return left.After(right)
+		}
+		return out[i].Popularity > out[j].Popularity
+	})
+	return out, ""
+}
+
+func seasonLabel(now time.Time) string {
+	season, year := currentSeason(now)
+	return season + " " + strconv.Itoa(year)
 }
 
 func (m HomeModel) reload() (HomeModel, tea.Cmd) {
@@ -192,9 +310,10 @@ func (m HomeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.loading = false
 		m.err = msg.err
-		m.status = ""
+		m.status = msg.note
 		m.items = msg.items
 		m.pageInfo = msg.pageInfo
+		m.source = msg.source
 		m.cursor, m.offset = 0, 0
 		return m, nil
 	case homeDebounceMsg:
@@ -252,7 +371,7 @@ func (m HomeModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.move(1)
 		case "tab":
 			m.searching = false
-			return m.setTab((m.tab + 1) % 3)
+			return m.setTab((m.tab + 1) % 4)
 		case "backspace":
 			if m.query != "" {
 				r := []rune(m.query)
@@ -302,18 +421,24 @@ func (m HomeModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "pgdown":
 		m.move(m.page())
 	case "tab":
-		return m.setTab((m.tab + 1) % 3)
+		return m.setTab((m.tab + 1) % 4)
 	case "shift+tab":
-		return m.setTab((m.tab + 2) % 3)
+		return m.setTab((m.tab + 2) % 4)
 	case "1":
 		return m.setTab(HomeContinue)
 	case "2":
 		return m.setTab(HomePopular)
 	case "3":
+		return m.setTab(HomeNew)
+	case "4":
 		return m.setTab(HomeGenres)
 	case "o":
-		m.order = m.order.Next()
-		m.cursor, m.offset = 0, 0
+		if m.tab == HomeNew {
+			m.status = "Novidades: ordem por lançamento"
+		} else {
+			m.order = m.order.Next()
+			m.cursor, m.offset = 0, 0
+		}
 	case "l":
 		return m.cycleLanguage()
 	case "r":
@@ -355,8 +480,12 @@ func (m HomeModel) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 	case homeRegionTab:
 		return m.setTab(HomeTab(region.Index))
 	case homeRegionOrder:
-		m.order = m.order.Next()
-		m.cursor, m.offset = 0, 0
+		if m.tab == HomeNew {
+			m.status = "Novidades: ordem por lançamento"
+		} else {
+			m.order = m.order.Next()
+			m.cursor, m.offset = 0, 0
+		}
 	case homeRegionLang:
 		return m.cycleLanguage()
 	case homeRegionGenre:
@@ -379,7 +508,13 @@ func (m HomeModel) setTab(tab HomeTab) (HomeModel, tea.Cmd) {
 	if tab == HomeGenres {
 		m.cursor = m.genreCursor()
 	}
-	if tab == HomePopular && len(m.items) == 0 && !m.loading && m.err == nil && m.client != nil {
+	if tab == HomeNew {
+		m.query, m.genre = "", ""
+		m.items = nil
+		return m.reload()
+	}
+	if tab == HomePopular && (m.source == homeSourceNew || len(m.items) == 0) {
+		m.items = nil
 		return m.reload()
 	}
 	m.clampCursor()
@@ -538,6 +673,9 @@ func (m HomeModel) listLen() int {
 
 func (m HomeModel) sortedItems() []miruro.Anime {
 	items := append([]miruro.Anime(nil), m.items...)
+	if m.tab == HomeNew {
+		return items
+	}
 	switch m.order {
 	case HomeOrderTitle:
 		sort.SliceStable(items, func(i, j int) bool {
@@ -605,6 +743,13 @@ func (m HomeModel) popularLabel() string {
 	return "Populares"
 }
 
+func (m HomeModel) orderLabel() string {
+	if m.tab == HomeNew {
+		return "Lançamento"
+	}
+	return m.order.Label()
+}
+
 func (m HomeModel) genreLabel() string {
 	if m.genre == "" {
 		return "Todos"
@@ -616,6 +761,8 @@ func (m HomeModel) tabLabel(tab HomeTab) string {
 	switch tab {
 	case HomeContinue:
 		return "Continuar"
+	case HomeNew:
+		return "Novos"
 	case HomeGenres:
 		return "Gêneros"
 	default:
@@ -638,6 +785,11 @@ func (m HomeModel) headerRight() string {
 	switch m.tab {
 	case HomeContinue:
 		return fmt.Sprintf("%d no histórico ", len(m.history))
+	case HomeNew:
+		if m.loading {
+			return "carregando… "
+		}
+		return fmt.Sprintf("%s · %d lançados ", seasonLabel(time.Now()), len(m.items))
 	case HomeGenres:
 		return "18 gêneros "
 	default:

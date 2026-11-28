@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"time"
 )
 
 // Anime é um resultado de busca.
@@ -22,14 +23,18 @@ type Anime struct {
 	Year         int
 	Popularity   int
 	Description  string
+	StartDate    time.Time
 }
 
 // SearchParams são os filtros aceitos pela busca. Sort fica no cliente
 // porque o Miruro só aceita o padrão, "title" e "duration" no servidor.
 type SearchParams struct {
-	Query  string
-	Genre  string
-	Cursor string
+	Query    string
+	Genre    string
+	Cursor   string
+	Season   string
+	YearFrom string
+	YearTo   string
 }
 
 // PageInfo é a paginação por cursor do Miruro (page=N responde 400).
@@ -81,6 +86,15 @@ func (c *Client) Search(ctx context.Context, p SearchParams) (SearchResult, erro
 	}
 	if p.Cursor != "" {
 		vals.Set("cursor", p.Cursor)
+	}
+	if p.Season != "" {
+		vals.Set("season", p.Season)
+	}
+	if p.YearFrom != "" {
+		vals.Set("yearFrom", p.YearFrom)
+	}
+	if p.YearTo != "" {
+		vals.Set("yearTo", p.YearTo)
 	}
 
 	body, err := c.Fetcher.Get(ctx, vals)

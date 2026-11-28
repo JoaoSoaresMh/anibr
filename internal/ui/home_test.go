@@ -1,8 +1,12 @@
 package ui
 
 import (
+	"context"
+	"net/url"
+	"os"
 	"strings"
 	"testing"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 
@@ -31,7 +35,7 @@ func TestHomeLayoutRegions(t *testing.T) {
 	if l.RowCount != 22 {
 		t.Errorf("RowCount = %d", l.RowCount)
 	}
-	if len(l.Tabs) != 3 || len(l.Rows) != 2 {
+	if len(l.Tabs) != 4 || len(l.Rows) != 2 {
 		t.Fatalf("tabs=%d rows=%d", len(l.Tabs), len(l.Rows))
 	}
 	if _, ok := l.hit(l.Search.X0+1, l.Search.Y0); !ok {
@@ -48,11 +52,25 @@ func TestHomeLayoutRegions(t *testing.T) {
 func TestHomeMouseClickTab(t *testing.T) {
 	m := homeFixture()
 	l := m.layout()
-	msg := tea.MouseMsg{Button: tea.MouseButtonLeft, Action: tea.MouseActionPress, X: l.Tabs[2].X0 + 1, Y: l.Tabs[2].Y0}
+	msg := tea.MouseMsg{Button: tea.MouseButtonLeft, Action: tea.MouseActionPress, X: l.Tabs[3].X0 + 1, Y: l.Tabs[3].Y0}
 	next, _ := m.Update(msg)
 	m = next.(HomeModel)
 	if m.tab != HomeGenres {
 		t.Errorf("tab = %v", m.tab)
+	}
+}
+
+func TestHomeMouseClickNewTab(t *testing.T) {
+	m := homeFixture()
+	l := m.layout()
+	msg := tea.MouseMsg{Button: tea.MouseButtonLeft, Action: tea.MouseActionPress, X: l.Tabs[2].X0 + 1, Y: l.Tabs[2].Y0}
+	next, _ := m.Update(msg)
+	m = next.(HomeModel)
+	if m.tab != HomeNew {
+		t.Errorf("tab = %v", m.tab)
+	}
+	if m.query != "" || m.genre != "" {
+		t.Errorf("novos deveria limpar filtros: q=%q g=%q", m.query, m.genre)
 	}
 }
 
@@ -131,10 +149,45 @@ func TestHandoffArgs(t *testing.T) {
 func TestHomeView(t *testing.T) {
 	m := homeFixture()
 	view := m.View()
-	for _, want := range []string{"ANI CLI", "Continuar", "Populares", "Gêneros", "Alpha", "PT-BR"} {
+	for _, want := range []string{"ANI CLI", "Continuar", "Populares", "Novos", "Gêneros", "Alpha", "PT-BR"} {
 		if !strings.Contains(view, want) {
 			t.Errorf("view não contém %q", want)
 		}
+	}
+}
+
+type fakeDates map[int]time.Time
+
+func (f fakeDates) StartDates(context.Context, []int) (map[int]time.Time, error) {
+	return map[int]time.Time(f), nil
+}
+
+func TestHomeNewTab(t *testing.T) {
+	body, err := os.ReadFile("../../tests/fixtures/home-search.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fetcher := miruro.FuncFetcher(func(context.Context, url.Values) ([]byte, error) {
+		return body, nil
+	})
+	m := NewHome(miruro.NewClient(fetcher), nil, store.Config{Language: "pt-BR"})
+	m.dates = fakeDates{
+		111: time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC),
+		222: time.Date(2099, 1, 1, 0, 0, 0, 0, time.UTC),
+	}
+	m.tab = HomeNew
+	msg, ok := m.fetchCmd()().(homeSearchMsg)
+	if !ok {
+		t.Fatal("mensagem inesperada")
+	}
+	if msg.err != nil || msg.source != homeSourceNew {
+		t.Fatalf("msg = %+v", msg)
+	}
+	if len(msg.items) != 1 || msg.items[0].Title != "English A" {
+		t.Fatalf("itens = %+v", msg.items)
+	}
+	if msg.items[0].StartDate.Month() != time.October {
+		t.Errorf("data = %v", msg.items[0].StartDate)
 	}
 }
 
