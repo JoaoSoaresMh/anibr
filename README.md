@@ -70,6 +70,8 @@ ani --dub "naruto"   # pedir a trilha dublada
 
 A aba **Novos** usa a temporada atual (calculada pelo mês) no filtro do Miruro e as datas de início do AniList para ordenar do lançamento mais recente para o mais antigo. Só entram os já lançados; futuros ficam de fora. Limite: os 24 itens da página do Miruro. Se o AniList falhar, a ordem cai para popularidade e o rodapé avisa.
 
+Um lançamento recém-adicionado pode ainda não ter fontes no Miruro; o detalhe mostra o aviso e `f` tenta o ani-cli. Escolha outro título se acontecer.
+
 ## Detalhe e reprodução
 
 Ao abrir um anime, a tela de detalhe mostra:

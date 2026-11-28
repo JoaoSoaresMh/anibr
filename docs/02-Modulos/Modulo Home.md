@@ -61,7 +61,7 @@ O chip é uma **preferência** (PT-BR > English), salva em `~/.config/ani-cli-ui
 
 ### 5. Hand-off
 
-Escolher um anime em Populares/Resultados abre o detalhe (Fase B). O hand-off antigo a `ani -S 1 "<título>"` com `ANI_CLI_EXACT=1` continua em “Continuar” e no fallback `f` do detalhe. Se o título exato falhar, vale a limitação de duplicados do [[Modulo Generos]].
+Escolher um anime em Populares/Novos/Resultados abre o detalhe (Fase B). O hand-off antigo a `ani -S 1 "<título>"` com `ANI_CLI_EXACT=1` continua em “Continuar” e no fallback `f` do detalhe. Se o título exato falhar, vale a limitação de duplicados do [[Modulo Generos]].
 
 ### 6. Mouse
 
