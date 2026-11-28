@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# ani-cli falso para testar o encadeamento do modo gênero.
+{
+    printf 'args=%s\n' "$*"
+    printf 'exact=%s\n' "${ANI_CLI_EXACT:-}"
+} >>"${ANI_STUB_LOG:?}"
+exit 0

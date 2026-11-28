@@ -16,6 +16,7 @@ type Screen int
 const (
 	ScreenGeneric Screen = iota
 	ScreenSearch
+	ScreenGenre
 	ScreenAnime
 	ScreenEpisode
 	ScreenQuality
@@ -74,6 +75,8 @@ func DetectScreen(prompt string) Screen {
 	switch {
 	case strings.Contains(p, "search anime"):
 		return ScreenSearch
+	case strings.Contains(p, "select genre"):
+		return ScreenGenre
 	case strings.Contains(p, "select episode"):
 		return ScreenEpisode
 	case strings.Contains(p, "select anime"):

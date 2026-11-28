@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Menu que sempre cancela, para testar saída sem seleção.
+cat >/dev/null
+exit 1

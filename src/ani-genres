@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Busca por gênero no Miruro, no mesmo formato do miruro_search do ani-cli.
+# Uso: ani-genres list | ani-genres search <gênero>
+set -u
+
+base="https://miruro.cx"
+agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+
+GENRES=(
+    Action Adventure Comedy Drama Ecchi Fantasy Horror
+    "Mahou Shoujo" Mecha Music Mystery Psychological Romance
+    "Sci-Fi" "Slice of Life" Sports Supernatural Thriller
+)
+
+die() {
+    printf 'ani-genres: %s\n' "$*" >&2
+    exit 1
+}
+
+canonical_genre() {
+    local want g
+    want="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+    for g in "${GENRES[@]}"; do
+        if [ "$(printf '%s' "$g" | tr '[:upper:]' '[:lower:]')" = "$want" ]; then
+            printf '%s' "$g"
+            return 0
+        fi
+    done
+    return 1
+}
+
+resolve_curl() {
+    local c
+    if [ -n "${ANI_GENRES_CURL:-}" ]; then
+        command -v "$ANI_GENRES_CURL" >/dev/null 2>&1 || die "ANI_GENRES_CURL não encontrado: $ANI_GENRES_CURL"
+        printf '%s' "$ANI_GENRES_CURL"
+        return 0
+    fi
+    for c in curl_firefox135 curl_chrome136 curl_chrome116 curl_ff117 curl; do
+        if command -v "$c" >/dev/null 2>&1; then
+            printf '%s' "$c"
+            return 0
+        fi
+    done
+    die "curl-impersonate/curl não encontrado"
+}
+
+fetch() {
+    local genre="$1" html
+    if [ -n "${ANI_GENRES_SOURCE:-}" ]; then
+        [ -r "$ANI_GENRES_SOURCE" ] || die "fonte ilegível: $ANI_GENRES_SOURCE"
+        cat "$ANI_GENRES_SOURCE"
+        return 0
+    fi
+    html="$("$(resolve_curl)" -sL -A "$agent" --max-time 20 \
+        --get --data-urlencode "genres=$genre" "$base/search")" || die "falha ao consultar o Miruro"
+    case "$html" in
+        *"Just a moment"*) die "bloqueado pelo Cloudflare; verifique o curl-impersonate" ;;
+    esac
+    [ -n "$html" ] || die "resposta vazia do Miruro"
+    printf '%s' "$html"
+}
+
+parse() {
+    grep 'items:\[' |
+        sed 's/.*items:\[//; s/\],entityItems:.*//; s/},{id:"/}\n{id:"/g' |
+        sed -nE 's/^\{id:"([^"]+)".*external_ids:\{(.*)\},title:\{(.*)\},format:.*/\1:\n\2\n\3/
+            s/^(.*\n.*\n).*english:"([^"]+)".*/\1\2/
+            s/^(.*\n.*\n).*romaji:"([^"]*)".*/\1\2/
+            s/^(.*)\n(.*mal:\["([^"]+)"\].*\n)/\1\3\n\2/
+            s/^(.*)\n.*anilist:\["([^"]+)"\].*\n(.*)$/\2:\1\t\3/p'
+}
+
+case "${1:-}" in
+    list)
+        printf '%s\n' "${GENRES[@]}"
+        ;;
+    search)
+        [ $# -ge 2 ] || die "uso: ani-genres search <gênero>"
+        genre="$(canonical_genre "$2")" || die "gênero desconhecido: $2"
+        fetch "$genre" | parse
+        ;;
+    *)
+        die "uso: ani-genres list | ani-genres search <gênero>"
+        ;;
+esac

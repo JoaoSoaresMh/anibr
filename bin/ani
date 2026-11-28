@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Wrapper da UI: aponta ANI_CLI_MENU para o ani-menu e delega ao pacote do sistema.
+# Também oferece o modo gênero (--genre), que usa o filtro do Miruro e a TUI.
 set -eu
 
 root=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
-ani_cli=/usr/bin/ani-cli
+ani_cli="${ANI_CLI_BIN:-/usr/bin/ani-cli}"
 
 [ -x "$ani_cli" ] || {
     printf 'ani: %s não encontrado (instale ani-cli)\n' "$ani_cli" >&2
@@ -23,4 +24,77 @@ if [ -z "${ANI_CLI_PLAYER:-}" ] && command -v mpv >/dev/null 2>&1; then
     export ANI_CLI_PLAYER="$root/src/ani-mpv"
 fi
 
-exec "$ani_cli" "$@"
+# --- modo gênero ---------------------------------------------------------
+genre_mode=0
+genre=""
+args=()
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -g | --genre)
+            genre_mode=1
+            shift
+            # Só consome o próximo argumento se ele não for outra flag.
+            if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then
+                genre="$1"
+                shift
+            fi
+            ;;
+        --genre=*)
+            genre_mode=1
+            genre="${1#*=}"
+            shift
+            ;;
+        *)
+            args+=("$1")
+            shift
+            ;;
+    esac
+done
+
+if [ "$genre_mode" = 1 ]; then
+    for a in ${args[@]+"${args[@]}"}; do
+        case "$a" in
+            -S | --select-nth | -c | --continue)
+                printf 'ani: --genre não combina com %s (a seleção vem do gênero)\n' "$a" >&2
+                exit 2
+                ;;
+        esac
+    done
+
+    menu_cmd="${ANI_CLI_MENU:-$default_menu}"
+    menu_flags="${ANI_CLI_MENU_FLAGS:-}"
+
+    # shellcheck disable=SC2086
+    pick() {
+        "$menu_cmd" $menu_flags "$1"
+    }
+
+    if [ -z "$genre" ]; then
+        list="$("$root/src/ani-genres" list)" || exit 1
+        genre="$(printf '%s\n' "$list" | pick 'Select genre: ')" || exit 1
+        [ -n "$genre" ] || exit 1
+    fi
+
+    results="$("$root/src/ani-genres" search "$genre")" || exit 1
+    if [ -z "$results" ]; then
+        printf 'ani: nenhum anime encontrado para o gênero "%s"\n' "$genre" >&2
+        exit 1
+    fi
+
+    # Mesmo formato de exibição do nth: "N título".
+    display="$(printf '%s\n' "$results" | nl -w 2 | sed 's/^[[:space:]]//' | cut -f 1,3 | tr '\t' ' ')"
+    selected="$(printf '%s\n' "$display" | pick 'Select anime: ' | head -n 1)" || exit 1
+    [ -n "$selected" ] || exit 1
+
+    title="${selected#* }"
+    if [ -z "$title" ] || [ "$title" = "$selected" ]; then
+        exit 1
+    fi
+
+    # O ani-cli re-pesquisa pelo título; o match exato dispensa o menu de animes.
+    export ANI_CLI_EXACT=1
+    exec "$ani_cli" -S 1 ${args[@]+"${args[@]}"} "$title"
+fi
+
+exec "$ani_cli" ${args[@]+"${args[@]}"}

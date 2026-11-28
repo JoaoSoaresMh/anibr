@@ -250,6 +250,8 @@ func screenLabel(s menu.Screen) string {
 	switch s {
 	case menu.ScreenSearch:
 		return "Busca"
+	case menu.ScreenGenre:
+		return "Gêneros"
 	case menu.ScreenAnime:
 		return "Animes"
 	case menu.ScreenEpisode:
@@ -450,6 +452,9 @@ func (m Model) detailBody(item string) string {
 	}
 
 	switch m.inv.Screen {
+	case menu.ScreenGenre:
+		return label("Gênero", item) + "\n\n" +
+			styleMuted.Render("⏎ lista os animes deste gênero.")
 	case menu.ScreenAnime:
 		if num, title, ok := strings.Cut(item, " "); ok {
 			return label("Índice", num) + "\n" + label("Título", title)

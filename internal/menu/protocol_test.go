@@ -12,6 +12,7 @@ func TestDetectScreen(t *testing.T) {
 		want   Screen
 	}{
 		{"Search anime: ", ScreenSearch},
+		{"Select genre: ", ScreenGenre},
 		{"Select anime: ", ScreenAnime},
 		{"Select episode: ", ScreenEpisode},
 		{"Select Quality: ", ScreenQuality},

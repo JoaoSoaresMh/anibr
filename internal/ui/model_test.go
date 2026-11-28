@@ -170,6 +170,17 @@ func TestViewRendersPanels(t *testing.T) {
 	}
 }
 
+func TestGenreScreen(t *testing.T) {
+	inv, _ := menu.ParseInvocation([]string{"Select genre: "})
+	m := sized(New(inv, []string{"Action", "Romance", "Slice of Life"}))
+	view := m.View()
+	for _, want := range []string{"Gêneros", "Gênero", "gênero"} {
+		if !strings.Contains(view, want) {
+			t.Errorf("view de gênero não contém %q", want)
+		}
+	}
+}
+
 func TestViewRespectsTerminalWidth(t *testing.T) {
 	long := "1 " + strings.Repeat("Titulo Gigante ", 30)
 	for _, width := range []int{100, 64, 40, 30} {
