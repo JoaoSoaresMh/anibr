@@ -17,4 +17,10 @@ if [ -x "$root/bin/ani-menu" ]; then
 fi
 
 export ANI_CLI_MENU="${ANI_CLI_MENU:-$default_menu}"
+
+# Corrige os segmentos HLS do Miruro (extensões falsas) sem afetar o download.
+if [ -z "${ANI_CLI_PLAYER:-}" ] && command -v mpv >/dev/null 2>&1; then
+    export ANI_CLI_PLAYER="$root/src/ani-mpv"
+fi
+
 exec "$ani_cli" "$@"

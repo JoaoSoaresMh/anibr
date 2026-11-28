@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Wrapper de player do ani-cli-ui.
+#
+# O Miruro serve os segmentos HLS com extensões falsas (.jpg, .html, .js…),
+# mas o conteúdo é MPEG-TS. O FFmpeg recusa por padrão ("not in
+# allowed_segment_extensions"); desligamos a checagem só nesta invocação.
+set -eu
+
+exec mpv --demuxer-lavf-o=extension_picky=0 "$@"
