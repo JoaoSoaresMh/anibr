@@ -52,11 +52,13 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 | `internal/ui/` | 1B | modelo Bubble Tea, tema Ayaka, layout e testes |
 | `src/ani-menu.sh` | 1A | protótipo fzf, fallback e oráculo de paridade |
 | `src/ani-mpv` | 1C | wrapper do mpv que injeta `extension_picky=0` |
-| `bin/ani` | 1A | wrapper; menu Go, player wrapper e fallback fzf |
+| `src/ani-genres` | 1D | lista de gêneros, fetch `?genres=` e parser |
+| `bin/ani` | 1A | wrapper; menu Go, player wrapper, modo gênero e fallback fzf |
 | `bin/ani-menu` | 1B | binário gerado, **ignorado no git** |
 | `build.sh` | 1B | compila o binário |
 | `install.sh` | 1A | build + symlinks em `~/.local/bin` |
-| `tests/` | 1A/1B/1C | fixtures, contrato, smoke, player, e2e e stubs |
+| `tests/` | 1A/1B/1C/1D | fixtures, contrato, smoke, player, gêneros, e2e e stubs |
+| `tests/genres.sh` | 1D | parser offline; `genre_e2e.py` valida o fluxo por pty |
 | `.gitignore` | — | ignora `.upstream/`, `bin/ani-menu`, temporários |
 | `~/.local/bin/ani` | 1A | symlink para `bin/ani` |
 | `~/.local/bin/ani-menu` | 1B | symlink para o binário Go |

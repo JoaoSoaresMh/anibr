@@ -64,6 +64,8 @@ sequenceDiagram
 6. **Episódios**: `miruro_episodes` lista números; `nth` aceita um ou um intervalo.
 7. **Saída**: `anime_id`, `anime_title`, `ep_list`, `ep_no` alimentam o [[Fluxo Reproducao]].
 
+O wrapper também oferece entrada por gênero: `ani --genre` resolve a lista via Miruro antes de cair neste mesmo fluxo, com `ANI_CLI_EXACT=1 -S 1`, então `anime_id`, `ep_list` e `ep_no` seguem idênticos. Ver [[Modulo Generos]].
+
 ## O que pode quebrar se for alterado
 
 1. **Menu de texto confundido com lista**: um `ani-menu` que sempre espera seleção quebra a etapa 1, porque ali o stdin chega vazio.

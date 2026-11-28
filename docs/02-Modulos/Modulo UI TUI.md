@@ -55,7 +55,7 @@ Sem isso, a TUI consumiria os itens como teclado ou sujaria o stdout com ANSI.
 
 ### 3. Telas e comportamento
 
-O prompt define `Screen` (Busca, Animes, Episódios, Qualidade, Pós-episódio) e se há multi-seleção. O rodapé e o painel de detalhes mudam por tela; o topo mostra o nome da tela e a contagem.
+O prompt define `Screen` (Busca, Gêneros, Animes, Episódios, Qualidade, Pós-episódio) e se há multi-seleção. O rodapé e o painel de detalhes mudam por tela; o topo mostra o nome da tela e a contagem. Prompts sintéticos do wrapper (`Select genre: `) também caem na TUI.
 
 ### 4. Filtro
 

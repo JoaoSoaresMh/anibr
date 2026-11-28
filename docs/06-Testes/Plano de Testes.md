@@ -55,6 +55,7 @@ Asserções mínimas:
 - `internal/menu`: detecção de tela, parse de `--filter`, leitura de itens com TAB/espaços, filtro com âncoras/negação/AND, emissão da seleção e modo texto.
 - `internal/ui`: filtro incremental, escolha, cancelamento, navegação (`j/k/g/G`), marcas de episódios em ordem original, ajuda e renderização em largura normal/estreita.
 - `tests/player.sh`: wrapper do mpv, flag `extension_picky=0` e exportação em `bin/ani`.
+- `tests/genres.sh`: lista, parser, normalização, encadeamento e conflito de flags.
 
 ### 3. Teste de fumaça (com rede, sem vídeo)
 
@@ -73,27 +74,28 @@ Asserções mínimas:
 3. `Pós-episódio` → digita `quit` + `⏎`.
 4. Verifica `rc=0`, stdout limpo e URL/título/referrer no player falso.
 
-É o único teste que exercita teclado de verdade. Sem rede, pule e rode só os offline.
+É o único teste que exercita teclado. O gênero tem harness próprio: `tests/genre_e2e.py Sci-Fi` e `--picker Sci-Fi`. Sem rede, rode só os offline.
 
 ### 5. Checklist pós-atualização
 1. `pacman -Q ani-cli` — comparar com a versão testada.
 2. `diff /usr/bin/ani-cli .upstream/ani-cli/ani-cli` — ver o que mudou.
 3. `go test ./... && go vet ./...`.
-4. Reexecutar contrato, player, fumaça e (se possível) e2e.
+4. Reexecutar contrato, player, gêneros, fumaça e (se possível) e2e.
 5. Atualizar [[Contrato do Menu]] se `menu()`/`nth()` mudarem.
 6. Registrar a versão validada em [[Plano de Implementacao]].
 
-### 6. Resultado das Fases 1A, 1B e 1C (28/11/2026)
+### 6. Resultado das Fases 1A, 1B, 1C e 1D (28/11/2026)
 
 ```bash
 go test ./...            # protocolo + modelo — OK
 go vet ./...             # limpo
 tests/contract.sh        # 2 implementações × 9 verificações — OK
 tests/player.sh          # wrapper + exportação — OK
+tests/genres.sh          # 12 verificações offline — OK
 tests/smoke.sh naruto    # 5 verificações com rede — OK
 tests/e2e.py naruto      # 3 telas + player + saída limpa — OK
 mpv real (120 quadros)   # h264 + aac, sem 403 — OK
-ani -V                   # 5.2.0
+tests/genre_e2e.py Sci-Fi # pty + rede + seletor — OK
 pacman -Qkk ani-cli      # pacote íntegro
 ```
 

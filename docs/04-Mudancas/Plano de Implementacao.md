@@ -75,34 +75,30 @@ Aceite 1B (verificado em 28/11/2026): paridade funcional com 1A, sem regressão 
 
 Aceite 1C (28/11/2026): `ani "naruto"` reproduz vídeo e áudio; `ani-cli` direto continua sem a correção (documentado). Detalhes em [[Modulo Player Wrapper]] e [[ADR-004 Segmentos HLS com extensao falsa]].
 
+#### 1D — Busca por gênero
+
+- [x] `src/ani-genres` (18 gêneros, `?genres=`, parser igual ao `miruro_search`).
+- [x] `bin/ani --genre [gênero]`: seletor na TUI; `-S`/`-c` recusados.
+- [x] Encadeamento com `ANI_CLI_EXACT=1 -S 1 <título>` e `tests/genres.sh` offline.
+
+Aceite 1D (28/11/2026): `ani --genre Sci-Fi` e `ani --genre` (seletor) chegaram ao player pelo pty. Limite: primeira página (24). Detalhes em [[Modulo Generos]] e [[ADR-005 Busca por genero sem fork]].
+
 ### Fase 2 — Player wrapper (opcional)
 
-Base: `src/ani-mpv` já existe e repassa tudo (correção 1C). Falta IPC/OSD.
+`src/ani-mpv` já repassa tudo (1C). Falta IPC/OSD e config.
 
-- [x] Wrapper de mpv repassando `--referrer`, `Origin`, `--sub-file` e `--audio-file`.
-- [ ] Adicionar `--input-ipc-server` e OSD/atalhos (próximo episódio, pular abertura).
-- [ ] `~/.config/ani-cli-ui/player.conf` para flags e atalhos.
-- [ ] Teste com stream real e com `--no-detach`.
-
-Aceite: nenhuma flag do ani-cli é engolida; o menu pós-play continua funcionando; sair do mpv encerra o IPC.
+- [ ] `--input-ipc-server`, OSD/atalhos e `~/.config/ani-cli-ui/player.conf`.
+- [ ] Teste com stream real e com `--no-detach`; o pós-play deve seguir funcionando.
 
 ### Fase 3 — Dados ricos (condicional)
 
-Só entra se as respostas exigirem capa/sinopse/IDs no menu.
-
-- [ ] Avaliar issue upstream para `--json` e melhorar a mensagem de `ep_list` vazio (hoje "Invalid episode selection").
-- [ ] Se não houver, fork mínimo + `packaging/PKGBUILD`.
-- [ ] Rebase documentado: `git fetch upstream && git rebase upstream/master`.
-
-Aceite: UI mostra metadados sem quebrar `-c`, `-S`, `-d`.
+Só se a UI precisar de capa/sinopse/IDs: avaliar `--json` upstream (e a mensagem de `ep_list` vazio); senão, fork mínimo + `packaging/PKGBUILD`, com rebase em `upstream/master`.
 
 ### Rotina após cada atualização do ani-cli
 
-1. `pacman -Q ani-cli` e comparar com a versão testada (5.2.0).
-2. `go test ./...` e `go vet ./...`.
-3. `./build.sh && tests/contract.sh` (protótipo e TUI).
-4. Teste de fumaça com player falso e, se possível, `tests/e2e.py`.
-5. Se o contrato mudou, atualizar [[Contrato do Menu]] antes de corrigir o código.
+1. Comparar `pacman -Q ani-cli` com 5.2.0 e revisar o diff do upstream.
+2. `go test ./... && go vet ./... && ./build.sh && tests/contract.sh`.
+3. Rodar player, gêneros, smoke e e2e; se `menu()`/`nth()` mudarem, atualizar [[Contrato do Menu]].
 
 ## O que pode quebrar se for alterado
 

@@ -7,6 +7,7 @@ Interface própria para o [ani-cli](https://github.com/pystardust/ani-cli) 5.2, 
 - Paleta Ayaka (a mesma do kitty)
 - Teclas híbridas (setas + vim) e ajuda com `?`
 - Seleção de episódios por intervalo (`⇥` marca, `⏎` confirma)
+- Busca por gênero (`ani --genre`) sem fork
 - mpv padrão e as 6 ações de pós-episódio
 
 ## Requisitos
@@ -39,11 +40,25 @@ ani "naruto"         # busca e abre a UI
 ani -c               # continuar de onde parou
 ani -e 5-8 "naruto"  # intervalo de episódios
 ani -d "naruto"      # baixar em vez de tocar
+ani --genre          # escolher um gênero na TUI
+ani --genre Sci-Fi   # ir direto aos animes do gênero
 ```
 
 `ani-cli` direto continua usando o fzf padrão; a UI nova só entra pelo wrapper `ani`.
 
 > `-S N` escolhe o N-ésimo resultado do anime **sem abrir o menu de animes**. É útil para scripts e para o smoke test.
+
+## Buscar por gênero
+
+O Miruro aceita filtro por gênero; o ani-cli não. O wrapper preenche essa lacuna:
+
+```bash
+ani --genre                    # seletor com os 18 gêneros do AniList
+ani --genre "Slice of Life"    # vai direto aos resultados
+ani -g Fantasy -e 1            # flags normais continuam valendo
+```
+
+Limitações: só a primeira página (24 títulos), o encadeamento usa o **título exibido** (inglês/romaji) e títulos duplicados podem resolver para outra entrada. `--genre` não combina com `-S` nem `-c`. Detalhes em [`docs/02-Modulos/Modulo Generos.md`](docs/02-Modulos/Modulo%20Generos.md).
 
 ## Atalhos
 
@@ -68,6 +83,7 @@ internal/menu/       protocolo ANI_CLI_MENU (argv, telas, filtro, modo texto)
 internal/ui/         modelo Bubble Tea, tema, layout e testes
 src/ani-menu.sh      protótipo fzf (fallback e oráculo de paridade)
 src/ani-mpv          wrapper do mpv (segmentos HLS com extensão falsa)
+src/ani-genres       lista de gêneros e busca no Miruro
 tests/               fixtures, contrato, player, smoke, e2e por pty
 docs/                vault Obsidian com o mapa completo do projeto
 ```
@@ -77,6 +93,8 @@ docs/                vault Obsidian com o mapa completo do projeto
 go test ./... && go vet ./...
 tests/contract.sh          # offline, roda nas duas implementações
 tests/player.sh            # wrapper do mpv e exportação
+tests/genres.sh            # parser, normalização e encadeamento do gênero
+tests/genre_e2e.py Sci-Fi  # pty + rede: gênero, escolha e player
 tests/smoke.sh naruto      # rede, player falso
 tests/e2e.py naruto        # pty + rede: animes -> episódios -> player -> pós-play
 pacman -Qkk ani-cli        # confirma que o pacote segue intacto
@@ -99,3 +117,9 @@ wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.3
 **O menu pós-episódio demora a aparecer.** É esperado: com menu externo, o ani-cli faz `wait` no player antes de reabrir o menu.
 
 **`Invalid episode selection`.** A entrada escolhida existe na busca, mas não tem episódios no Miruro (temporada ainda não lançada). Ex.: “Frieren 3rd Season” e “Mahou Part 3”. Escolha “Frieren: Beyond Journey’s End” ou outra entrada com episódios. É uma limitação do upstream, não da UI.
+
+**`nenhum anime encontrado para o gênero`.** Pode ser bloqueio do Cloudflare ou falta de `curl-impersonate`. Confira `src/ani-genres` manualmente:
+
+```bash
+~/Projetos/ani-cli-ui/src/ani-genres search "Sci-Fi"
+```
