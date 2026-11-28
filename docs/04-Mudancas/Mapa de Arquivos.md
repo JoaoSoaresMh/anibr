@@ -63,6 +63,16 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 | `~/.local/bin/ani` | 1A | symlink para `bin/ani` |
 | `~/.local/bin/ani-menu` | 1B | symlink para o binário Go |
 
+### 2b. Home ANI CLI (planejada, Fase A)
+
+| Caminho | Ação | Papel |
+|---|---|---|
+| `cmd/ani-home/main.go` | criar | entrada; stdout só para o hand-off |
+| `internal/miruro/` + `internal/home/` | criar | busca/filtros/cursor, parser e TUI |
+| `bin/ani-home` | gerar | binário (ignorado no git) |
+
+Player/store ficam para as Fases B/C; fixtures e e2e em `tests/home*`. Ver [[Plano da Interface Principal]].
+
 Dependência de build: `go 1.24+` (máquina tem 1.27.1), Bubble Tea `v1.3.10`, Lip Gloss `v1.1.0`.
 
 Estado em 28/11/2026: symlinks ativos, `ani -V` = 5.2.0, `pacman -Qkk ani-cli` limpo. Sem Go, `install.sh` cai para `src/ani-menu.sh`. `src/ani-mpv` não tem symlink: o `bin/ani` o referencia pelo caminho absoluto.

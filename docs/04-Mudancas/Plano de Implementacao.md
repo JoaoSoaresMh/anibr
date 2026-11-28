@@ -94,6 +94,10 @@ Aceite 1D (28/11/2026): `ani --genre Sci-Fi` e `ani --genre` (seletor) chegaram 
 
 Só se a UI precisar de capa/sinopse/IDs: avaliar `--json` upstream (e a mensagem de `ep_list` vazio); senão, fork mínimo + `packaging/PKGBUILD`, com rebase em `upstream/master`. Filtros de idioma (áudio/legenda) também entram aqui.
 
+### Fase 4 — Home ANI CLI (planejada)
+
+Ver [[Plano da Interface Principal]]; decisões em [[ADR-006 Home ANI CLI faseada]] e [[ADR-007 Idioma como preferencia no detalhe]].
+
 ### Rotina após cada atualização do ani-cli
 
 1. Comparar `pacman -Q ani-cli` com 5.2.0 e revisar o diff do upstream.

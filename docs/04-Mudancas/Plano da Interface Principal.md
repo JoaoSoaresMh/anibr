@@ -62,9 +62,7 @@ Componentes: `internal/miruro` (HTTP, parser, fixtures), `internal/home` (Bubble
 
 ### 5. Idiomas
 
-Decisão: o chip “Idioma” é uma **preferência** (PT-BR > EN). Ao abrir um título, o detalhe busca o watch page (1 requisição), lista áudio/legenda disponíveis e aplica a preferência; se faltar, cai para inglês e avisa. Filtrar o catálogo (esconder títulos sem PT-BR) exigiria 24 watch pages e cache — fica para a Fase C.
-
-**Pendência**: confirmar se o filtro “Idioma” da v1 é essa preferência ou um filtro de catálogo desde já.
+Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > EN), não um filtro de catálogo. Ao abrir um título, o detalhe busca o watch page (1 requisição), lista áudio/legenda disponíveis e aplica a preferência; se faltar, cai para inglês e avisa. Esconder títulos sem o idioma exigiria 24 watch pages e cache; fica fora da v1 (Fase C, se desejado).
 
 ### 6. Fases
 
@@ -72,6 +70,14 @@ Decisão: o chip “Idioma” é uma **preferência** (PT-BR > EN). Ao abrir um 
 - **B — Detalhe rico**: episódios, idiomas de áudio/legenda, qualidade e player no app; fallback.
 - **C — Escala**: histórico próprio/continuar completo, carga incremental por cursor, cache e capas opcionais no kitty.
 - **D — Upstream**: `--json` ou fork mínimo se os dados do watch page não bastarem.
+
+### 7. Próximos passos (Fase A)
+
+- `cmd/ani-home` + `bin/ani-home`; `bin/ani` sem argumentos executa a home (fallback para ani-cli se o binário não existir).
+- `internal/miruro`: busca com `q`/`genres`/`sort`/`cursor` e fixtures HTML.
+- `internal/home`: Continuar/Populares/Gêneros, filtros, mouse e hand-off.
+- Histórico: ler `ani-hsts` para “Continuar”; resolvedor por título exato.
+- Testes: Go (parser/filtros), view/hit-test e e2e por pty.
 
 ## O que pode quebrar se for alterado
 
