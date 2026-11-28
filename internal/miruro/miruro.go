@@ -53,6 +53,7 @@ var (
 // Fetcher abstrai o HTTP (curl-impersonate na produção, arquivo nos testes).
 type Fetcher interface {
 	Get(ctx context.Context, params url.Values) ([]byte, error)
+	GetURL(ctx context.Context, rawURL string, headers map[string]string) ([]byte, error)
 }
 
 // Client consulta a busca do Miruro.

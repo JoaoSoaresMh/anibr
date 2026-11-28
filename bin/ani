@@ -100,6 +100,7 @@ fi
 # Sem argumentos: abre a home; se o binário não existir, cai no ani-cli.
 if [ ${#args[@]} -eq 0 ] && [ -x "$root/bin/ani-home" ]; then
     export ANCCI_ANI="${ANCCI_ANI:-$root/bin/ani}"
+    export ANCCI_MPV="${ANCCI_MPV:-$root/src/ani-mpv}"
     exec "$root/bin/ani-home"
 fi
 

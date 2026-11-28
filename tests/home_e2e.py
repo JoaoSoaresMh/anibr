@@ -20,8 +20,6 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODE = sys.argv[1] if len(sys.argv) > 1 else "keys"
-FIXTURE = os.path.join(ROOT, "tests", "fixtures", "home-search.html")
-STUB = os.path.join(ROOT, "tests", "bin", "ani-cli-stub")
 TIMEOUT = 30
 
 
@@ -31,12 +29,13 @@ def strip_ansi(data: bytes) -> str:
 
 def main() -> int:
     tmp = tempfile.mkdtemp(prefix="ani-home-")
-    stub_log = os.path.join(tmp, "stub.log")
     env = dict(os.environ)
-    env["ANI_HOME_SOURCE"] = FIXTURE
+    env["ANI_HOME_SOURCE"] = os.path.join(ROOT, "tests", "fixtures", "home-search.html")
+    env["ANI_HOME_WATCH_SOURCE"] = os.path.join(ROOT, "tests", "fixtures", "watch.html")
+    env["ANI_HOME_MASTER_SOURCE"] = os.path.join(ROOT, "tests", "fixtures", "master.m3u8")
     env["XDG_CONFIG_HOME"] = os.path.join(tmp, "config")
-    env["ANCCI_ANI"] = STUB
-    env["ANI_STUB_LOG"] = stub_log
+    env["ANCCI_ANI"] = os.path.join(ROOT, "tests", "bin", "ani-cli-stub")
+    env["ANCCI_MPV"] = os.path.join(ROOT, "tests", "bin", "mpv-stub")
     env.pop("ANI_HOME_CURL", None)
 
     master, slave = pty.openpty()
@@ -67,7 +66,6 @@ def main() -> int:
         if not chunk:
             return False
         seen += chunk
-        # termenv pergunta a cor de fundo; num pty de teste é preciso responder.
         if not answered and b"\x1b]11;?" in seen:
             os.write(master, b"\x1b]11;rgb:0000/0000/0000\x1b\\\n")
             answered = True
@@ -83,16 +81,6 @@ def main() -> int:
                 return needle.encode() in seen
         return False
 
-    def wait_stub(timeout: int = 10) -> str:
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            if os.path.exists(stub_log):
-                data = open(stub_log, encoding="utf-8").read()
-                if "args=" in data:
-                    return data
-            pump(0.2)
-        return ""
-
     ok = True
     if not wait_for("English A"):
         print("  FALHA home não renderizou")
@@ -107,15 +95,17 @@ def main() -> int:
             os.write(master, b"\r")
             print("  ok   Enter enviado")
 
-        log = wait_stub()
-        if "args=-S 1 English A" in log and "exact=1" in log:
-            print("  ok   hand-off para o ani")
+        if wait_for("Áudio") and wait_for("Portuguese"):
+            print("  ok   detalhe abriu")
         else:
-            print(f"  FALHA hand-off: {log!r}")
+            print("  FALHA detalhe não abriu")
             ok = False
 
-        # Deixa a home voltar do ExecProcess e sai.
-        time.sleep(0.4)
+        seen = b""
+        os.write(master, b"\x1b")
+        if not wait_for("Populares"):
+            print("  FALHA não voltou para a home")
+            ok = False
         os.write(master, b"q")
         try:
             rc = proc.wait(timeout=5)

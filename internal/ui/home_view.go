@@ -17,6 +17,9 @@ var (
 
 // View desenha a home.
 func (m HomeModel) View() string {
+	if m.detail != nil {
+		return m.detail.View()
+	}
 	if m.help {
 		return m.homeHelpView()
 	}

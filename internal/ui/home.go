@@ -100,6 +100,7 @@ type HomeModel struct {
 	err       error
 	status    string
 	reqGen    int
+	detail    *DetailModel
 }
 
 // NewHome cria a home. O Init dispara a busca de populares.
@@ -168,6 +169,18 @@ func (m HomeModel) startSearch(immediate bool) (HomeModel, tea.Cmd) {
 
 // Update implementa tea.Model.
 func (m HomeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if m.detail != nil {
+		next, cmd := m.detail.Update(msg)
+		detail := next.(DetailModel)
+		if detail.done {
+			m.width, m.height = detail.width, detail.height
+			m.detail = nil
+			m.status = ""
+			return m, nil
+		}
+		m.detail = &detail
+		return m, cmd
+	}
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
@@ -408,8 +421,11 @@ func (m HomeModel) activate() (tea.Model, tea.Cmd) {
 		if !ok {
 			return m, nil
 		}
-		m.status = "abrindo no ani-cli…"
-		return m, m.handoffCmd(anime.Title, "")
+		detail := NewDetail(m.client, anime, m.language)
+		detail.width, detail.height = m.width, m.height
+		m.detail = &detail
+		m.status = ""
+		return m, detail.Init()
 	}
 	return m, nil
 }
