@@ -1,0 +1,83 @@
+# ani-cli-ui
+
+Interface própria para o [ani-cli](https://github.com/pystardust/ani-cli) 5.2, em Go + [Bubble Tea](https://github.com/charmbracelet/bubbletea), instalada **por cima** do pacote do sistema. O `/usr/bin/ani-cli` não é editado: a UI pluga no contrato `ANI_CLI_MENU` e continua funcionando depois de `paru -Syu`.
+
+- Lista de animes + painel de detalhes
+- Busca incremental no topo
+- Paleta Ayaka (a mesma do kitty)
+- Teclas híbridas (setas + vim) e ajuda com `?`
+- Seleção de episódios por intervalo (`⇥` marca, `⏎` confirma)
+- mpv padrão e as 6 ações de pós-episódio
+
+## Requisitos
+
+- Arch Linux com `ani-cli`, `mpv` e `curl-impersonate`
+- Go 1.24+ para compilar (o binário não é versionado)
+
+`fzf` só é necessário para o protótipo de fallback.
+
+## Instalar
+
+```bash
+cd ~/Projetos/ani-cli-ui
+./install.sh          # compila bin/ani-menu e cria os symlinks em ~/.local/bin
+```
+
+Garanta que `~/.local/bin` está no `PATH` (o fish já adiciona). Confira:
+
+```bash
+command -v ani ani-menu
+ani -V               # 5.2.0
+```
+
+Sem Go, o instalador usa `src/ani-menu.sh` (fzf tematizado).
+
+## Usar
+
+```bash
+ani "naruto"         # busca e abre a UI
+ani -c               # continuar de onde parou
+ani -e 5-8 "naruto"  # intervalo de episódios
+ani -d "naruto"      # baixar em vez de tocar
+```
+
+`ani-cli` direto continua usando o fzf padrão; a UI nova só entra pelo wrapper `ani`.
+
+> `-S N` escolhe o N-ésimo resultado do anime **sem abrir o menu de animes**. É útil para scripts e para o smoke test.
+
+## Atalhos
+
+| Tecla | Ação |
+|---|---|
+| digitar | filtra a lista (busca incremental) |
+| `↑` `↓` / `ctrl+p` `ctrl+n` | mover |
+| `j` `k` | mover no modo navegação |
+| `⏎` | selecionar |
+| `⇥` (busca) / `espaço` (navegação) | marcar episódio |
+| `esc` | limpar busca; com a busca vazia, entra em navegação |
+| `/` ou `i` | voltar ao campo de busca |
+| `?` | ajuda |
+| `q` / `esc` | sair |
+| `ctrl+c` | cancelar |
+
+## Desenvolvimento
+
+```text
+cmd/ani-menu/        entrada: stdin -> itens, /dev/tty -> TUI, stdout -> seleção
+internal/menu/       protocolo ANI_CLI_MENU (argv, telas, filtro, modo texto)
+internal/ui/         modelo Bubble Tea, tema, layout e testes
+src/ani-menu.sh      protótipo fzf (fallback e oráculo de paridade)
+tests/               fixtures, contrato, smoke, e2e por pty
+docs/                vault Obsidian com o mapa completo do projeto
+```
+
+```bash
+./build.sh                 # bin/ani-menu
+go test ./... && go vet ./...
+tests/contract.sh          # offline, roda nas duas implementações
+tests/smoke.sh naruto      # rede, player falso
+tests/e2e.py naruto        # pty + rede: animes -> episódios -> player -> pós-play
+pacman -Qkk ani-cli        # confirma que o pacote segue intacto
+```
+
+O mapa do projeto, as decisões e os contratos estão em [`docs/00-Projeto.md`](docs/00-Projeto.md). Leia a nota do módulo antes de mexer em cada parte.

@@ -12,7 +12,7 @@ Especificação do protocolo entre o ani-cli e o programa definido em `ANI_CLI_M
 
 - Emissor: `/usr/bin/ani-cli` linhas 9–35 (`menu`, `nth`)
 - Consumidores: linhas 629–650, 652, 680, 694
-- Implementação de referência: `src/ani-menu.sh` — [[Modulo UI Prototipo]]
+- Implementações: `bin/ani-menu` (TUI Go, principal) — [[Modulo UI TUI]] — e `src/ani-menu.sh` (protótipo fzf, fallback) — [[Modulo UI Prototipo]]
 
 ## Do que depende
 
@@ -64,7 +64,7 @@ _line_end=$(printf "%s" "$_line" | tail -n 1)
 sed -n "/^${_line_start}$/,/^${_line_end}$/p"
 ```
 
-Regras: imprimir em ordem crescente, uma linha por item, **sem** texto extra. Selecionar `3` e `7` toca 3–7.
+Regras: imprimir em ordem crescente, uma linha por item, **sem** texto extra. Selecionar `3` e `7` toca 3–7. A TUI ordena as marcas pela posição na lista original, mesmo que o usuário clique fora de ordem.
 
 ### 5. Nada além do dado
 
@@ -76,27 +76,26 @@ O retorno passa por `cut -d " " -f 1` (linha 26). Portanto:
 
 ### 6. Modo texto (stdin vazio)
 
-Com `menu_program != fzf`, a busca é coletada por `query=$(: | menu "Search anime: " ...)` (linha 634). O programa precisa detectar stdin vazio e abrir entrada de texto. Um `read` simples basta; uma TUI pode abrir um campo próprio.
+Com `menu_program != fzf`, a busca é coletada por `query=$(: | menu "Search anime: " ...)` (linha 634). O programa precisa detectar stdin vazio e abrir entrada de texto. A TUI lê de `/dev/tty` (ou de `ANI_MENU_TEXT_SOURCE`, nos testes); o protótipo usa `read`.
 
 ### 7. TTY e fallback
 
-Se `stdin` não for terminal, o script substitui o menu por `dmenu`/`rofi` **antes** de ler os argumentos (linhas 510–513). Wrappers não devem redirecionar stdin nem rodar dentro de pipes.
+Se o **stdin do ani-cli** não for terminal, o script substitui o menu por `dmenu`/`rofi` antes de ler os argumentos (linhas 510–513). Isso é diferente do stdin do menu, que quase sempre é um pipe com os itens. O wrapper não deve redirecionar o stdin do ani-cli.
+
+Como o menu recebe dados pelo stdin e a seleção sai pelo stdout, uma TUI interativa precisa de um terceiro canal: a implementação em Go lê os itens do stdin, abre `/dev/tty` para desenhar e ler teclas e só escreve no stdout a seleção final. Ver [[ADR-003 TUI em Go com UI no tty]].
 
 ### 8. Flags extras
 
 Chegam como argumentos; uma implementação pode ignorá-las ou mapeá-las para o próprio tema. Nunca as interprete como parte do prompt.
 
-### 9. Esqueleto de referência
+### 9. Esqueleto de referência (TUI Go)
 
-```bash
-#!/usr/bin/env bash
-prompt="${!#}"                 # último argumento
-if [ ! -t 0 ] || [ ! -s /dev/stdin ]; then
-  printf '%s' "$prompt" >&2
-  IFS= read -r q && printf '%s\n' "$q"
-  exit 0
-fi
-fzf --reverse --cycle --prompt " $prompt " "$@"
+```go
+items, _ := menu.ReadItems(os.Stdin)          // stdin = dados
+tty, _ := os.OpenFile("/dev/tty", os.O_RDWR, 0)
+p := tea.NewProgram(ui.New(inv, items), tea.WithInput(tty), tea.WithOutput(tty))
+final, _ := p.Run()                            // stdout intocado
+menu.EmitSelection(os.Stdout, final.(ui.Model).Result())
 ```
 
 ### 10. Estabilidade
@@ -115,4 +114,4 @@ O contrato depende de `menu()` e `nth()`. Mudanças de versão devem ser revalid
 
 - `/usr/bin/ani-cli` — [[Modulo Menu e Contrato de UI]]
 - `docs/06-Testes/Plano de Testes.md` — [[Plano de Testes]]
-- `src/ani-menu.sh` — [[Modulo UI Prototipo]]
+- `bin/ani-menu` / `src/ani-menu.sh` — [[Modulo UI TUI]] e [[Modulo UI Prototipo]]

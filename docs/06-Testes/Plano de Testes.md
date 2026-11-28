@@ -10,10 +10,10 @@ Provar que o `ani-menu` continua compatível depois de cada `paru -Syu`, sem abr
 
 ## Onde está
 
-- `tests/fixtures/` (a criar)
-- `tests/contract.sh` (a criar)
-- `tests/smoke.sh` (a criar)
-- Player falso em `tests/bin/mpv`
+- `tests/fixtures/` — entradas reais de menu
+- `tests/contract.sh` — contrato offline nas duas implementações
+- `tests/smoke.sh` + `tests/bin/mpv` — fumaça com player falso
+- `tests/e2e.py` — integração por pty (rede)
 
 ## Do que depende
 
@@ -32,59 +32,77 @@ Provar que o `ani-menu` continua compatível depois de cada `paru -Syu`, sem abr
 
 ### 1. Testes de contrato (offline)
 
-Para cada fixture, executar o menu com stdin redirecionado e verificar stdout:
+`tests/contract.sh` roda a mesma suíte contra `src/ani-menu.sh` e `bin/ani-menu` (quando compilado). Cada fixture entra via stdin com `--filter` e a saída é comparada:
 
 | Fixture | Entrada | Verificação |
 |---|---|---|
-| `search-empty.stdin` | vazio + arg `Search anime:` | menu entra em modo texto; teste envia `naruto` |
+| `search.txt` | query `naruto` + stdin vazio | modo texto lê a query via `ANI_MENU_TEXT_SOURCE` |
 | `anime-list.stdin` | `1 Naruto` etc. | devolve a linha escolhida sem decoração |
-| `episodes.stdin` | `1`…`12` | seleção única e intervalo 3–7 |
+| `episodes.stdin` | `1`…`12` | devolve exatamente o episódio filtrado |
 | `quality.stdin` | `1080p`, `720p` | devolve valor existente |
 | `postplay.stdin` | `next`…`quit` | devolve exatamente uma ação |
 
 Asserções mínimas:
 - stdout contém apenas linhas presentes no stdin (exceto modo texto);
 - nenhuma linha vazia no meio;
-- exit code 0 em seleção, 0/1 em cancelamento;
+- exit code 0 em seleção, != 0 em cancelamento;
 - nada é escrito em stdout durante a renderização.
 
-### 2. Teste de fumaça (com rede, sem vídeo)
+### 2. Testes unitários (Go)
 
-1. Criar `tests/bin/mpv` que imprime os argumentos e sai 0.
+`go test ./...` cobre o que não precisa de terminal:
+
+- `internal/menu`: detecção de tela, parse de `--filter`, leitura de itens com TAB/espaços, filtro com âncoras/negação/AND, emissão da seleção e modo texto.
+- `internal/ui`: filtro incremental, escolha, cancelamento, navegação (`j/k/g/G`), marcas de episódios em ordem original, ajuda e renderização em largura normal/estreita.
+
+### 3. Teste de fumaça (com rede, sem vídeo)
+
+1. `tests/bin/mpv` registra os argumentos e sai 0.
 2. Rodar com `PATH=tests/bin:$PATH` e `ANI_CLI_PLAYER=mpv`.
-3. Executar `ani -S 1 -e 1 "naruto"`.
-4. Critérios: aparece `miruro links fetched`, `Playing episode 1`, e o player falso recebe URL com `--referrer` e `--force-media-title`.
+3. Executar `ani -S 1 -e 1 "naruto"` — `-S 1` escolhe o primeiro anime sem abrir o menu, então o smoke valida o encanamento, não as telas.
+4. Critérios: aparece `miruro links fetched` e o player falso recebe URL com `--referrer` e `--force-media-title`.
 5. Encerrar com `quit` no menu pós-play.
 
-### 3. Teste de fallback
+### 4. Teste de integração (pty + rede)
+
+`tests/e2e.py [query]` abre um pty, roda `bin/ani <query>` com o player falso e espera as telas da TUI:
+
+1. `Animes` → `⏎` no primeiro resultado.
+2. `Episódios` → `⏎` no episódio 1.
+3. `Pós-episódio` → digita `quit` + `⏎`.
+4. Verifica `rc=0`, stdout limpo e URL/título/referrer no player falso.
+
+É o único teste que exercita teclado de verdade. Sem rede, pule e rode só os offline.
+
+### 5. Teste de fallback
 
 - Rodar `ani-cli` com `stdin` não-TTY e confirmar que `dmenu`/`rofi` assumem (limitação conhecida).
 - Rodar sem `~/.local/bin` no PATH e confirmar mensagem clara de "Program not found".
 
-### 4. Checklist pós-atualização
-
+### 6. Checklist pós-atualização
 1. `pacman -Q ani-cli` — comparar com a versão testada.
 2. `diff /usr/bin/ani-cli .upstream/ani-cli/ani-cli` — ver o que mudou.
-3. Reexecutar contrato e fumaça.
-4. Atualizar [[Contrato do Menu]] se `menu()`/`nth()` mudarem.
-5. Registrar a versão validada em [[Plano de Implementacao]].
+3. `go test ./... && go vet ./...`.
+4. Reexecutar contrato, fumaça e (se possível) e2e.
+5. Atualizar [[Contrato do Menu]] se `menu()`/`nth()` mudarem.
+6. Registrar a versão validada em [[Plano de Implementacao]].
 
-### 5. Resultado da Fase 1A (28/11/2026)
+### 7. Resultado das Fases 1A e 1B (28/11/2026)
 
 ```bash
-tests/contract.sh        # 9 verificações offline — OK
+go test ./...            # protocolo + modelo — OK
+go vet ./...             # limpo
+tests/contract.sh        # 2 implementações × 9 verificações — OK
 tests/smoke.sh naruto    # 5 verificações com rede — OK
+tests/e2e.py naruto      # 3 telas + player + saída limpa — OK
 ani -V                   # 5.2.0
 pacman -Qkk ani-cli      # pacote íntegro
 ```
 
-Cobertura real: linha completa de anime, episódio isolado, qualidade, pós-play, título com espaços, prompt fora do stdout, modo texto, cancelamento, fontes resolvidas, player chamado com URL/título/referrer e menu pós-play aberto.
+Cobertura real: linha completa de anime, episódio isolado, qualidade, pós-play, título com espaços, prompt fora do stdout, modo texto, cancelamento, fontes resolvidas, player chamado com URL/título/referrer, menu pós-play aberto, navegação por teclas, marcas de episódios e saída limpa.
 
-### 6. Testes que não faremos agora
-
-- Reprodução real contínua (depende de CDN e mpv).
-- Download completo (banda/disco).
-- Windows/macOS/Termux (fora do alvo: Arch + kitty + fish).
+### 8. Testes que não faremos agora
+- Fora do escopo atual: reprodução contínua real, download completo e Windows/macOS/Termux.
 
 ## O que pode quebrar se for alterado
 
@@ -98,4 +116,4 @@ Cobertura real: linha completa de anime, episódio isolado, qualidade, pós-play
 
 - `docs/06-Testes/Contrato do Menu.md` — [[Contrato do Menu]]
 - `docs/04-Mudancas/Plano de Implementacao.md` — [[Plano de Implementacao]]
-- `tests/` (a criar) — [[Mapa de Arquivos]]
+- `tests/` — [[Mapa de Arquivos]]

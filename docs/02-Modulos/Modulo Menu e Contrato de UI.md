@@ -24,7 +24,7 @@ As duas funções que concentram toda a interação: `menu()` (executa o program
 
 - [[Fluxo Busca e Selecao]] — três menus em sequência
 - [[Fluxo Reproducao]] — menu de qualidade e menu pós-episódio
-- [[Plano de Implementacao]] — Fase 1 entrega um `ani-menu`
+- [[Plano de Implementacao]] — Fase 1 entrega o `ani-menu` (TUI Go + fallback fzf)
 
 ---
 
@@ -63,7 +63,7 @@ O caso `*)` é o hook: o programa recebe `[flags extras...] "prompt"` como argum
 
 ### 4. Multi-seleção
 
-`menu_multi_flag` só é preenchido para `fzf` (`-m`, linha 593) e `rofi` (`-multi-select`). No caso custom ele vai vazio; o programa precisa decidir sozinho como permitir intervalo. O `nth` aceita várias linhas e interpreta como range inclusivo.
+`menu_multi_flag` só é preenchido para `fzf` (`-m`, linha 593) e `rofi` (`-multi-select`). No caso custom ele vai vazio; o programa precisa decidir sozinho como permitir intervalo. A TUI habilita marcas apenas na tela de episódios (detectada pelo prompt) e emite as linhas marcadas em ordem. O `nth` aceita várias linhas e interpreta como range inclusivo.
 
 ## O que pode quebrar se for alterado
 
@@ -77,4 +77,6 @@ O caso `*)` é o hook: o programa recebe `[flags extras...] "prompt"` como argum
 
 - `/usr/bin/ani-cli` — [[Modulo Menu e Contrato de UI]]
 - `docs/06-Testes/Contrato do Menu.md` — [[Contrato do Menu]]
-- `src/ani-menu` (a criar) — [[Mapa de Arquivos]]
+- `bin/ani-menu` — [[Modulo UI TUI]]
+- `src/ani-menu.sh` — [[Modulo UI Prototipo]]
+- `docs/04-Mudancas/Mapa de Arquivos.md` — [[Mapa de Arquivos]]

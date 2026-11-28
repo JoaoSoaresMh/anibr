@@ -2,17 +2,17 @@
 
 ## O que é
 
-A implementação de referência da Fase 1A: `src/ani-menu.sh`, um menu fzf tematizado que cumpre o contrato `ANI_CLI_MENU`, mais o wrapper `bin/ani` e o instalador de symlinks.
+O protótipo da Fase 1A: `src/ani-menu.sh`, um menu fzf tematizado que cumpre o contrato `ANI_CLI_MENU`, mais o wrapper `bin/ani` e o instalador de symlinks.
 
 ## Para que serve
 
-Entregar a UI nova hoje, com risco baixo, enquanto a TUI em Go (Fase 1B) é desenvolvida. Serve também como oráculo de comportamento: a 1B precisa reproduzir o mesmo contrato e passar os mesmos testes.
+Serviu para entregar a UI com risco baixo antes da TUI. Hoje é o **fallback** do `install.sh` (quando Go não está disponível) e o oráculo de paridade: `tests/contract.sh` roda a mesma suíte contra ele e contra `bin/ani-menu`; os dois precisam passar. A TUI em Go é a implementação principal — ver [[Modulo UI TUI]].
 
 ## Onde está
 
 - `src/ani-menu.sh` — menu (contrato + tema + modo texto)
-- `bin/ani` — wrapper que exporta `ANI_CLI_MENU` e chama `/usr/bin/ani-cli`
-- `install.sh` — symlinks em `~/.local/bin`
+- `bin/ani` — wrapper; prefere `bin/ani-menu` e cai para este script
+- `install.sh` — build da TUI + symlinks em `~/.local/bin`
 - `tests/contract.sh`, `tests/smoke.sh`, `tests/bin/menu-stub`, `tests/bin/mpv`
 
 ## Do que depende
@@ -85,3 +85,4 @@ Com stdin vazio, imprime o prompt em stderr e lê de `ANI_MENU_TEXT_SOURCE` (tes
 - `bin/ani` — [[Mapa de Arquivos]]
 - `tests/contract.sh` — [[Plano de Testes]]
 - `docs/06-Testes/Contrato do Menu.md` — [[Contrato do Menu]]
+- `docs/02-Modulos/Modulo UI TUI.md` — [[Modulo UI TUI]]

@@ -10,7 +10,9 @@ O ani-cli 5.2 não tem plugin, tema nem arquivo de config. Toda interação pass
 
 ## Decisão
 
-Construir a nova UI como um executável externo (`src/ani-menu`) plugado em `ANI_CLI_MENU`, com um wrapper `bin/ani` que exporta a variável e chama `/usr/bin/ani-cli`. Nenhum arquivo do pacote é alterado.
+Construir a nova UI como um executável externo plugado em `ANI_CLI_MENU`, com um wrapper `bin/ani` que exporta a variável e chama `/usr/bin/ani-cli`. Nenhum arquivo do pacote é alterado.
+
+A implementação atual é a TUI em Go (`bin/ani-menu`), com o protótipo fzf (`src/ani-menu.sh`) mantido como fallback. O detalhamento da separação stdin/stdout/`/dev/tty` está em [[ADR-003 TUI em Go com UI no tty]].
 
 ## Consequências
 
@@ -18,8 +20,8 @@ Construir a nova UI como um executável externo (`src/ani-menu`) plugado em `ANI
 
 - Atualizações do pacote não removem a UI.
 - Um único componente troca busca, resultados, episódios, qualidade e pós-play.
-- [[Contrato do Menu]] pode ser testado isoladamente com fixtures.
-- Migrar para TUI própria ou manter fzf é decisão interna do `ani-menu`.
+- [[Contrato do Menu]] pode ser testado isoladamente com fixtures, nas duas implementações.
+- Trocar a tecnologia da UI (fzf → Go) sem tocar no ani-cli.
 
 ### Negativas
 

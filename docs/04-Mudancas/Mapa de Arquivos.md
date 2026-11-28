@@ -30,6 +30,7 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 ---
 
 ## Como funciona
+
 ### 1. Arquivos do sistema (nunca editar)
 
 | Caminho | Origem | Papel |
@@ -38,56 +39,47 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 | `/usr/share/man/man1/ani-cli.1` | pacote AUR | manual |
 | `/var/lib/pacman/local/ani-cli-*` | pacman | metadados do pacote |
 | `~/.local/state/ani-cli/ani-hsts` | runtime | histórico TSV |
+
 ### 2. Repositório do projeto
 
-| Caminho | Status | Papel |
+| Caminho | Fase | Papel |
 |---|---|---|
-| `docs/` | existente | este vault |
-| `.upstream/ani-cli/` | existente (clone raso, ignorado no git) | fonte de consulta |
-| `src/ani-menu.sh` | criado (1A) | menu fzf tematizado |
-| `bin/ani` | criado (1A) | wrapper do ani-cli |
-| `install.sh` | criado (1A) | symlinks em `~/.local/bin` |
-| `tests/` | criado (1A) | fixtures, contrato, smoke, stubs |
-| `.gitignore` | criado | ignora `.upstream/`, temporários |
+| `docs/` | — | este vault |
+| `.upstream/ani-cli/` | — | clone raso, ignorado no git |
+| `go.mod` / `go.sum` | 1B | módulo e dependências fixadas |
+| `cmd/ani-menu/main.go` | 1B | entrada: stdin → itens, `/dev/tty` → TUI, stdout → seleção |
+| `internal/menu/` | 1B | protocolo, telas, filtro, modo texto |
+| `internal/ui/` | 1B | modelo Bubble Tea, tema Ayaka, layout e testes |
+| `src/ani-menu.sh` | 1A | protótipo fzf, fallback e oráculo de paridade |
+| `bin/ani` | 1A | wrapper; prefere `bin/ani-menu` |
+| `bin/ani-menu` | 1B | binário gerado, **ignorado no git** |
+| `build.sh` | 1B | compila o binário |
+| `install.sh` | 1A | build + symlinks em `~/.local/bin` |
+| `tests/` | 1A/1B | fixtures, contrato, smoke, e2e e stubs |
+| `.gitignore` | — | ignora `.upstream/`, `bin/ani-menu`, temporários |
+| `~/.local/bin/ani` | 1A | symlink para `bin/ani` |
+| `~/.local/bin/ani-menu` | 1B | symlink para o binário Go |
 
-Dependência de build: `go 1.27.1` (`/usr/sbin/go`, já instalado).
-### 3. Arquivos planejados (Fase 1A — protótipo fzf)
+Dependência de build: `go 1.24+` (máquina tem 1.27.1), Bubble Tea `v1.3.10`, Lip Gloss `v1.1.0`.
 
-| Caminho final | Ação | Papel | Depende de |
-|---|---|---|---|
-| `src/ani-menu.sh` | criado | protótipo do contrato em bash + fzf, tema Ayaka | [[Contrato do Menu]] |
-| `bin/ani` | criado | wrapper: exporta `ANI_CLI_MENU` e chama `/usr/bin/ani-cli` | [[Modulo CLI e Configuracao]] |
-| `~/.local/bin/ani` | criado | atalho no PATH | `bin/ani` |
-| `~/.local/bin/ani-menu` | criado | descoberto pelo `command -v` do ani-cli | `src/ani-menu.sh` |
-| `tests/fixtures/*` | criado | entradas reais de menu | [[Plano de Testes]] |
-| `tests/contract.sh` | criado | valida protocolo | [[Contrato do Menu]] |
+Estado em 28/11/2026: symlinks ativos, `ani -V` = 5.2.0, `pacman -Qkk ani-cli` limpo. Sem Go, `install.sh` cai para `src/ani-menu.sh`.
 
-Estado em 28/11/2026: `ani` e `ani-menu` instalados em `~/.local/bin`; `ani -V` retorna 5.2.0.
-### 3b. Arquivos planejados (Fase 1B — TUI Go)
-
-| Caminho final | Ação | Papel |
-|---|---|---|
-| `go.mod` / `go.sum` | criar | módulo Go |
-| `cmd/ani-menu/main.go` | criar | entrada do binário e leitura do protocolo |
-| `internal/ui/model.go` | criar | estado Bubble Tea (lista, detalhes, busca, ajuda) |
-| `internal/ui/theme.go` | criar | paleta Ayaka e estilos |
-| `internal/menu/protocol.go` | criar | parse stdin/argv e saída de seleção |
-| `bin/ani-menu` | gerar (`go build`) | binário final |
-| `~/.local/bin/ani-menu` | symlink | troca do protótipo pelo binário |
-### 4. Arquivos planejados (Fase 2, somente se aprovada)
+### 3. Arquivos planejados (Fase 2, somente se aprovada)
 
 | Caminho final | Ação | Papel |
 |---|---|---|
 | `src/ani-player` | criar | wrapper de mpv com IPC e OSD |
 | `~/.config/ani-cli-ui/player.conf` | criar | flags e atalhos |
 | `bin/ani` | editar | exportar `ANI_CLI_PLAYER` |
-### 5. Arquivos de configuração do usuário (edições mínimas)
+
+### 4. Arquivos de configuração do usuário (edições mínimas)
 
 | Caminho | Ação | Motivo |
 |---|---|---|
 | `~/.config/fish/config.fish` | adicionar 2–3 linhas | `fish_add_path ~/.local/bin` (já existe) e alias opcional `ani` |
 | `~/.local/share/applications/` | opcional | atalho de desktop, se a UI virar app |
-### 6. Fase 3 (fork)
+
+### 5. Fase 3 (fork)
 
 Se e somente se a UI precisar de dados que o menu não recebe (capa, sinopse, IDs), os arquivos passam a ser:
 
