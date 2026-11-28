@@ -46,6 +46,7 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 
 - [[Mapa de Arquivos]]: o que existe hoje na máquina e o que será criado/alterado, por fase.
 - [[Plano de Implementacao]]: fases, critérios de aceite e ordem de execução.
+- [[Plano da Interface Principal]]: rascunho da home “Ancci”, filtros e decisões de produto.
 
 ### Decisões
 
