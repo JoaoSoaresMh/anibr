@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Teste de integração ponta a ponta da TUI, dirigido por um pty.
 
-Fluxo real: bin/ani -> ani-cli -> TUI em Go -> player falso -> pós-episódio.
+Fluxo real: bin/anibr -> ani-cli -> TUI em Go -> player falso -> pós-episódio.
 Requer rede (Miruro/Cloudflare) e não substitui os testes offline.
 
 Uso: tests/e2e.py [consulta]   (padrão: naruto)
@@ -40,7 +40,7 @@ def main() -> int:
     env = dict(os.environ)
     env["PATH"] = os.path.join(ROOT, "tests", "bin") + os.pathsep + env["PATH"]
     env["ANI_CLI_PLAYER"] = "mpv"
-    env["ANI_SMOKE_PLAYER_LOG"] = PLAYER_LOG
+    env["ANIBR_SMOKE_PLAYER_LOG"] = PLAYER_LOG
     env.pop("ANI_CLI_MENU", None)
 
     def preexec() -> None:
@@ -49,7 +49,7 @@ def main() -> int:
 
     out = open(OUT_LOG, "wb")
     proc = subprocess.Popen(
-        [os.path.join(ROOT, "bin", "ani"), QUERY],
+        [os.path.join(ROOT, "bin", "anibr"), QUERY],
         stdin=subprocess.PIPE,
         stdout=out,
         stderr=out,
@@ -114,7 +114,7 @@ def main() -> int:
         ok = ok and good
 
     if not ok:
-        print("\n--- stdout/erro do ani ---")
+        print("\n--- stdout/erro do anibr ---")
         print(strip_ansi(open(OUT_LOG, "rb").read())[-1200:])
         print("--- tty ---")
         print(strip_ansi(seen)[-1200:])

@@ -6,7 +6,7 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/joaoh/ani-cli-ui/internal/miruro"
+	"github.com/yourname/anibr/internal/miruro"
 )
 
 type detailRegionKind int
@@ -166,7 +166,7 @@ func (m DetailModel) detailTopBar(l detailLayout) string {
 	if title == "" {
 		title = "Detalhe"
 	}
-	left := styleBrand.Render(" ANI CLI ") + styleTopBar.Render("  ·  "+title+" ")
+	left := styleBrand.Render(" AniBr ") + styleTopBar.Render("  ·  "+title+" ")
 	right := styleTopBar.Render(" esc voltar ")
 	gap := l.Width - lipgloss.Width(left) - lipgloss.Width(right)
 	if gap < 1 {

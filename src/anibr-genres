@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Busca por gênero no Miruro, no mesmo formato do miruro_search do ani-cli.
-# Uso: ani-genres list | ani-genres search <gênero>
+# Uso: anibr-genres list | anibr-genres search <gênero>
 set -u
 
 base="https://miruro.cx"
@@ -13,7 +13,7 @@ GENRES=(
 )
 
 die() {
-    printf 'ani-genres: %s\n' "$*" >&2
+    printf 'anibr-genres: %s\n' "$*" >&2
     exit 1
 }
 
@@ -31,9 +31,9 @@ canonical_genre() {
 
 resolve_curl() {
     local c
-    if [ -n "${ANI_GENRES_CURL:-}" ]; then
-        command -v "$ANI_GENRES_CURL" >/dev/null 2>&1 || die "ANI_GENRES_CURL não encontrado: $ANI_GENRES_CURL"
-        printf '%s' "$ANI_GENRES_CURL"
+    if [ -n "${ANIBR_GENRES_CURL:-}" ]; then
+        command -v "$ANIBR_GENRES_CURL" >/dev/null 2>&1 || die "ANIBR_GENRES_CURL não encontrado: $ANIBR_GENRES_CURL"
+        printf '%s' "$ANIBR_GENRES_CURL"
         return 0
     fi
     for c in curl_firefox135 curl_chrome136 curl_chrome116 curl_ff117 curl; do
@@ -47,9 +47,9 @@ resolve_curl() {
 
 fetch() {
     local genre="$1" html
-    if [ -n "${ANI_GENRES_SOURCE:-}" ]; then
-        [ -r "$ANI_GENRES_SOURCE" ] || die "fonte ilegível: $ANI_GENRES_SOURCE"
-        cat "$ANI_GENRES_SOURCE"
+    if [ -n "${ANIBR_GENRES_SOURCE:-}" ]; then
+        [ -r "$ANIBR_GENRES_SOURCE" ] || die "fonte ilegível: $ANIBR_GENRES_SOURCE"
+        cat "$ANIBR_GENRES_SOURCE"
         return 0
     fi
     html="$("$(resolve_curl)" -sL -A "$agent" --max-time 20 \
@@ -76,11 +76,11 @@ case "${1:-}" in
         printf '%s\n' "${GENRES[@]}"
         ;;
     search)
-        [ $# -ge 2 ] || die "uso: ani-genres search <gênero>"
+        [ $# -ge 2 ] || die "uso: anibr-genres search <gênero>"
         genre="$(canonical_genre "$2")" || die "gênero desconhecido: $2"
         fetch "$genre" | parse
         ;;
     *)
-        die "uso: ani-genres list | ani-genres search <gênero>"
+        die "uso: anibr-genres list | anibr-genres search <gênero>"
         ;;
 esac

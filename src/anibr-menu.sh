@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# ani-menu: implementa o contrato ANI_CLI_MENU do ani-cli 5.2.
+# anibr-menu: implementa o contrato ANI_CLI_MENU do ani-cli 5.2.
 # stdin = itens; argv = [flags extras...] "prompt"; stdout = seleção crua.
 set -u
 
 if [ "$#" -lt 1 ]; then
-    printf 'uso: ani-menu [flags...] <prompt>\n' >&2
+    printf 'uso: anibr-menu [flags...] <prompt>\n' >&2
     exit 2
 fi
 
@@ -43,7 +43,7 @@ esac
 
 text_mode() {
     local entrada q
-    entrada="${ANI_MENU_TEXT_SOURCE:-}"
+    entrada="${ANIBR_MENU_TEXT_SOURCE:-}"
     printf '\n  \033[38;2;139;184;233m%s\033[0m\n' "${prompt% }" >&2
     printf '  \033[38;2;169;224;180m❯\033[0m ' >&2
     if [ -n "$entrada" ] && [ -r "$entrada" ]; then

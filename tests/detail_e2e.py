@@ -25,14 +25,15 @@ def main() -> int:
     tmp = tempfile.mkdtemp(prefix="ani-detail-")
     mpv_log = os.path.join(tmp, "mpv.log")
     env = dict(os.environ)
-    env["ANI_HOME_SOURCE"] = os.path.join(ROOT, "tests", "fixtures", "home-search.html")
-    env["ANI_HOME_WATCH_SOURCE"] = os.path.join(ROOT, "tests", "fixtures", "watch.html")
-    env["ANI_HOME_MASTER_SOURCE"] = os.path.join(ROOT, "tests", "fixtures", "master.m3u8")
+    env["ANIBR_HOME_SOURCE"] = os.path.join(ROOT, "tests", "fixtures", "home-search.html")
+    env["ANIBR_HOME_WATCH_SOURCE"] = os.path.join(ROOT, "tests", "fixtures", "watch.html")
+    env["ANIBR_HOME_MASTER_SOURCE"] = os.path.join(ROOT, "tests", "fixtures", "master.m3u8")
     env["XDG_CONFIG_HOME"] = os.path.join(tmp, "config")
-    env["ANCCI_MPV"] = os.path.join(ROOT, "tests", "bin", "mpv-stub")
-    env["ANI_MPV_LOG"] = mpv_log
-    env["ANCCI_ANI"] = os.path.join(ROOT, "tests", "bin", "ani-cli-stub")
-    env.pop("ANI_HOME_CURL", None)
+    env["ANIBR_MPV"] = os.path.join(ROOT, "tests", "bin", "mpv-stub")
+    env["ANIBR_MPV_LOG"] = mpv_log
+    env["ANIBR_ANI"] = os.path.join(ROOT, "tests", "bin", "ani-cli-stub")
+    env["ANIBR_ANI_CLI"] = os.path.join(ROOT, "tests", "bin", "ani-cli-stub")
+    env.pop("ANIBR_HOME_CURL", None)
 
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 32, 110, 0, 0))
@@ -42,7 +43,7 @@ def main() -> int:
         fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
 
     proc = subprocess.Popen(
-        [os.path.join(ROOT, "bin", "ani")],
+        [os.path.join(ROOT, "bin", "anibr")],
         stdin=slave, stdout=slave, stderr=slave, env=env, preexec_fn=preexec,
     )
     os.close(slave)

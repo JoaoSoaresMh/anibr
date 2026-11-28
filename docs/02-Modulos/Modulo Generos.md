@@ -2,7 +2,7 @@
 
 ## O que é
 
-A busca por gênero do wrapper: `src/ani-genres` consulta o filtro `?genres=` do Miruro e `bin/ani --genre` encadeia a escolha com a TUI e o ani-cli.
+A busca por gênero do wrapper: `src/anibr-genres` consulta o filtro `?genres=` do Miruro e `bin/anibr --genre` encadeia a escolha com a TUI e o ani-cli.
 
 ## Para que serve
 
@@ -10,8 +10,8 @@ Explorar animes por gênero sem depender do título. O ani-cli 5.2 só pesquisa 
 
 ## Onde está
 
-- `src/ani-genres` — lista canônica, fetch e parser
-- `bin/ani` — opções `-g`/`--genre [gênero]` e `--genre=`
+- `src/anibr-genres` — lista canônica, fetch e parser
+- `bin/anibr` — opções `-g`/`--genre [gênero]` e `--genre=`
 - `tests/genres.sh`, `tests/genre_e2e.py`, `tests/fixtures/genres.html`
 - `tests/bin/ani-cli-stub`, `tests/bin/menu-none` — costuras de teste
 
@@ -34,11 +34,11 @@ Explorar animes por gênero sem depender do título. O ani-cli 5.2 só pesquisa 
 
 ### 1. Lista de gêneros
 
-`src/ani-genres list` imprime os 18 gêneros do AniList usados pelo Miruro: Action, Adventure, Comedy, Drama, Ecchi, Fantasy, Horror, Mahou Shoujo, Mecha, Music, Mystery, Psychological, Romance, Sci-Fi, Slice of Life, Sports, Supernatural e Thriller. A busca aceita maiúsculas/minúsculas e canonicaliza o nome.
+`src/anibr-genres list` imprime os 18 gêneros do AniList usados pelo Miruro: Action, Adventure, Comedy, Drama, Ecchi, Fantasy, Horror, Mahou Shoujo, Mecha, Music, Mystery, Psychological, Romance, Sci-Fi, Slice of Life, Sports, Supernatural e Thriller. A busca aceita maiúsculas/minúsculas e canonicaliza o nome.
 
 ### 2. Fetch
 
-`src/ani-genres search <gênero>` faz `GET https://miruro.cx/search?genres=<gênero>` com o mesmo `agent` e `curl-impersonate` do ani-cli. Detecta Cloudflare (`Just a moment`) e resposta vazia. Para testes, `ANI_GENRES_SOURCE=<arquivo>` lê o HTML local em vez da rede.
+`src/anibr-genres search <gênero>` faz `GET https://miruro.cx/search?genres=<gênero>` com o mesmo `agent` e `curl-impersonate` do ani-cli. Detecta Cloudflare (`Just a moment`) e resposta vazia. Para testes, `ANIBR_GENRES_SOURCE=<arquivo>` lê o HTML local em vez da rede.
 
 ### 3. Parser
 
@@ -57,7 +57,7 @@ Reutiliza o pipeline do `miruro_search`: isola `items:[...]`, extrai `id`, `exte
 ### 5. Evidência
 
 - Sem rede: `tests/genres.sh` cobre lista, parser, normalização, encadeamento, cancelamento e conflito de flags.
-- Com rede: `ani --genre Sci-Fi` e `ani --genre` (seletor) chegaram ao player com “One-Punch Man Episode 1”; títulos com pontuação (A Silent Voice, Hunter x Hunter, Kaguya-sama) também resolveram. Reproduzível com `tests/genre_e2e.py [--picker] Sci-Fi`.
+- Com rede: `anibr --genre Sci-Fi` e `anibr --genre` (seletor) chegaram ao player com “One-Punch Man Episode 1”; títulos com pontuação (A Silent Voice, Hunter x Hunter, Kaguya-sama) também resolveram. Reproduzível com `tests/genre_e2e.py [--picker] Sci-Fi`.
 
 ## O que pode quebrar se for alterado
 
@@ -70,7 +70,7 @@ Reutiliza o pipeline do `miruro_search`: isola `items:[...]`, extrai `id`, `exte
 
 ## Arquivos Relacionados
 
-- `src/ani-genres` — [[Modulo Generos]]
-- `bin/ani` — [[Mapa de Arquivos]]
+- `src/anibr-genres` — [[Modulo Generos]]
+- `bin/anibr` — [[Mapa de Arquivos]]
 - `docs/05-Decisoes/ADR-005 Busca por genero sem fork.md` — [[ADR-005 Busca por genero sem fork]]
 - `tests/genres.sh` — [[Plano de Testes]]

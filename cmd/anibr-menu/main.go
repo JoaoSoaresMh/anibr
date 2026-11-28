@@ -8,8 +8,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/joaoh/ani-cli-ui/internal/menu"
-	"github.com/joaoh/ani-cli-ui/internal/ui"
+	"github.com/yourname/anibr/internal/menu"
+	"github.com/yourname/anibr/internal/ui"
 )
 
 func main() {
@@ -19,13 +19,13 @@ func main() {
 func run() int {
 	inv, err := menu.ParseInvocation(os.Args[1:])
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "ani-menu:", err)
+		fmt.Fprintln(os.Stderr, "anibr-menu:", err)
 		return 2
 	}
 
 	items, err := readItems()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "ani-menu:", err)
+		fmt.Fprintln(os.Stderr, "anibr-menu:", err)
 		return 1
 	}
 
@@ -60,7 +60,7 @@ func run() int {
 
 	input, output, closeTTY, err := openTTY()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "ani-menu: terminal indisponível:", err)
+		fmt.Fprintln(os.Stderr, "anibr-menu: terminal indisponível:", err)
 		return 1
 	}
 	defer closeTTY()
@@ -73,7 +73,7 @@ func run() int {
 	)
 	final, err := program.Run()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "ani-menu:", err)
+		fmt.Fprintln(os.Stderr, "anibr-menu:", err)
 		return 1
 	}
 

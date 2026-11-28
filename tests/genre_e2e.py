@@ -2,8 +2,8 @@
 """Teste e2e do modo gênero, dirigido por um pty.
 
 Uso:
-  tests/genre_e2e.py Sci-Fi          # ani --genre Sci-Fi -e 1
-  tests/genre_e2e.py --picker Sci-Fi # ani --genre -e 1, digita o gênero
+  tests/genre_e2e.py Sci-Fi          # anibr --genre Sci-Fi -e 1
+  tests/genre_e2e.py --picker Sci-Fi # anibr --genre -e 1, digita o gênero
 
 Requer rede (Miruro/Cloudflare) e não substitui tests/genres.sh.
 """
@@ -34,7 +34,7 @@ def strip_ansi(data: bytes) -> str:
 
 def first_title() -> str:
     out = subprocess.run(
-        [os.path.join(ROOT, "src", "ani-genres"), "search", GENRE],
+        [os.path.join(ROOT, "src", "anibr-genres"), "search", GENRE],
         capture_output=True, text=True, check=True,
     ).stdout.strip().splitlines()
     if not out:
@@ -59,11 +59,11 @@ def main() -> int:
     env = dict(os.environ)
     env["PATH"] = os.path.join(ROOT, "tests", "bin") + os.pathsep + env["PATH"]
     env["ANI_CLI_PLAYER"] = "mpv"
-    env["ANI_SMOKE_PLAYER_LOG"] = PLAYER_LOG
+    env["ANIBR_SMOKE_PLAYER_LOG"] = PLAYER_LOG
     env.pop("ANI_CLI_MENU", None)
     env.pop("ANI_CLI_EXACT", None)
 
-    argv = [os.path.join(ROOT, "bin", "ani"), "--genre"]
+    argv = [os.path.join(ROOT, "bin", "anibr"), "--genre"]
     if not PICKER:
         argv.append(GENRE)
     argv += ["-e", "1"]

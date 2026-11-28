@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 # Player falso para o detalhe: registra os argumentos e sai.
-printf '%s\n' "$*" >>"${ANI_MPV_LOG:?}"
+printf '%s\n' "$*" >>"${ANIBR_MPV_LOG:?}"
 exit 0

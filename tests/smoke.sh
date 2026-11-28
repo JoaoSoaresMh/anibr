@@ -13,11 +13,11 @@ trap 'rm -f "$out_log" "$player_log" "$menu_log"' EXIT
 export PATH="$root/tests/bin:$PATH"
 export ANI_CLI_MENU="$root/tests/bin/menu-stub"
 export ANI_CLI_PLAYER="$root/tests/bin/mpv"
-export ANI_SMOKE_QUERY="$query"
-export ANI_SMOKE_PLAYER_LOG="$player_log"
-export ANI_SMOKE_MENU_LOG="$menu_log"
+export ANIBR_SMOKE_QUERY="$query"
+export ANIBR_SMOKE_PLAYER_LOG="$player_log"
+export ANIBR_SMOKE_MENU_LOG="$menu_log"
 
-cmd="env ANI_CLI_MENU='$ANI_CLI_MENU' ANI_CLI_PLAYER='$ANI_CLI_PLAYER' ANI_SMOKE_QUERY='$ANI_SMOKE_QUERY' ANI_SMOKE_PLAYER_LOG='$player_log' ANI_SMOKE_MENU_LOG='$menu_log' PATH='$PATH' '$root/bin/ani' -S 1 -e 1"
+cmd="env ANI_CLI_MENU='$ANI_CLI_MENU' ANI_CLI_PLAYER='$ANI_CLI_PLAYER' ANIBR_SMOKE_QUERY='$ANIBR_SMOKE_QUERY' ANIBR_SMOKE_PLAYER_LOG='$player_log' ANIBR_SMOKE_MENU_LOG='$menu_log' PATH='$PATH' '$root/bin/anibr' -S 1 -e 1"
 if ! timeout 120 script -qec "stty cols 100 rows 30; $cmd" /dev/null >"$out_log" 2>&1; then
     printf 'FALHA: execução terminou com erro\n' >&2
     sed 's/\x1b\[[0-9;]*m//g' "$out_log" | tail -20 >&2

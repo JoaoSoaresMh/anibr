@@ -24,7 +24,7 @@ As duas funções que concentram toda a interação: `menu()` (executa o program
 
 - [[Fluxo Busca e Selecao]] — três menus em sequência
 - [[Fluxo Reproducao]] — menu de qualidade e menu pós-episódio
-- [[Plano de Implementacao]] — Fase 1 entrega o `ani-menu` (TUI Go + fallback fzf)
+- [[Plano de Implementacao]] — Fase 1 entrega o `anibr-menu` (TUI Go + fallback fzf)
 
 ---
 
@@ -77,6 +77,6 @@ O caso `*)` é o hook: o programa recebe `[flags extras...] "prompt"` como argum
 
 - `/usr/bin/ani-cli` — [[Modulo Menu e Contrato de UI]]
 - `docs/06-Testes/Contrato do Menu.md` — [[Contrato do Menu]]
-- `bin/ani-menu` — [[Modulo UI TUI]]
-- `src/ani-menu.sh` — [[Modulo UI Prototipo]]
+- `bin/anibr-menu` — [[Modulo UI TUI]]
+- `src/anibr-menu.sh` — [[Modulo UI Prototipo]]
 - `docs/04-Mudancas/Mapa de Arquivos.md` — [[Mapa de Arquivos]]

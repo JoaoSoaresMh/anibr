@@ -14,8 +14,8 @@ Injetar `&genres=` no `q` não funciona: o ani-cli usa `--data-urlencode`, que e
 
 Implementar o gênero na camada de UI:
 
-1. `src/ani-genres` consulta `/search?genres=<gênero>` e reusa o parser do `miruro_search`.
-2. `bin/ani --genre` mostra as listas na TUI e, ao escolher, chama o ani-cli com `ANI_CLI_EXACT=1 -S 1 "<título exibido>"`.
+1. `src/anibr-genres` consulta `/search?genres=<gênero>` e reusa o parser do `miruro_search`.
+2. `bin/anibr --genre` mostra as listas na TUI e, ao escolher, chama o ani-cli com `ANI_CLI_EXACT=1 -S 1 "<título exibido>"`.
 3. O match exato resolve o mesmo anime sem abrir o menu de animes; o resto do fluxo continua no pacote.
 
 Validado com “A Silent Voice”, “Hunter x Hunter (2011)”, “Kaguya-sama: Love is War” e “One-Punch Man”, incluindo o seletor interativo de gênero.
@@ -27,7 +27,7 @@ Validado com “A Silent Voice”, “Hunter x Hunter (2011)”, “Kaguya-sama:
 - Gênero disponível sem fork, sem editar o pacote e sem duplicar o scraping de episódios/mídia.
 - Reaproveita a TUI, o parser e o tratamento de Cloudflare.
 - Funciona com `-e`, `-q`, `-d` e o player wrapper.
-- Testável offline com `ANI_GENRES_SOURCE`.
+- Testável offline com `ANIBR_GENRES_SOURCE`.
 
 ### Negativas
 
@@ -40,7 +40,7 @@ Validado com “A Silent Voice”, “Hunter x Hunter (2011)”, “Kaguya-sama:
 
 - Re-fazer a busca por título em troca de zero fork.
 - Lista de gêneros fixa em vez de raspar a UI de filtros (mais estável e suficiente).
-- Interatividade via TUI em vez de `ani --genre` retornar uma lista crua.
+- Interatividade via TUI em vez de `anibr --genre` retornar uma lista crua.
 
 ## Alternativas descartadas
 
@@ -51,6 +51,6 @@ Validado com “A Silent Voice”, “Hunter x Hunter (2011)”, “Kaguya-sama:
 
 ## Arquivos Relacionados
 
-- `src/ani-genres` e `bin/ani` — [[Modulo Generos]]
+- `src/anibr-genres` e `bin/anibr` — [[Modulo Generos]]
 - `/usr/bin/ani-cli` (`miruro_search`, `ANI_CLI_EXACT`) — [[Modulo Camada Miruro]]
 - `tests/genres.sh` — [[Plano de Testes]]

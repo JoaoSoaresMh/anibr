@@ -1,8 +1,8 @@
-# Plano: Interface Principal (ANI CLI)
+# Plano: Interface Principal (AniBr)
 
 ## O que é
 
-`ani` sem argumentos abre uma home em tela cheia com o cabeçalho **ANI CLI**: busca, filtros, continuar assistindo, populares e gêneros. `ani "título"` continua indo direto à busca.
+`anibr` sem argumentos abre uma home em tela cheia com o cabeçalho **AniBr**: busca, filtros, continuar assistindo, populares e gêneros. `anibr "título"` continua indo direto à busca.
 
 ## Para que serve
 
@@ -11,7 +11,7 @@ Centralizar descoberta e reduzir menus, mantendo o ani-cli como motor de episód
 ## Onde está
 
 - `docs/04-Mudancas/Plano da Interface Principal.md` (este plano)
-- Futuro: `cmd/ani-home`, `internal/miruro`, `internal/home`, `internal/player`, `internal/store`
+- Futuro: `cmd/anibr-home`, `internal/miruro`, `internal/home`, `internal/player`, `internal/store`
 - Decisões: ADRs a criar na implementação
 
 ## Do que depende
@@ -34,20 +34,20 @@ Centralizar descoberta e reduzir menus, mantendo o ani-cli como motor de episód
 
 ### 1. Decisões tomadas (28/11/2026)
 
-- Nome/cabeçalho: **ANI CLI**.
+- Nome/cabeçalho: **AniBr**.
 - Mouse: teclado **+ mouse completo** (clique em itens/filtros, scroll).
 - Alcance: **faseado**; home agora, cliente completo depois, ani-cli como fallback.
 - Idioma: **escolher ao tocar**, com preferência PT-BR (1 requisição por título).
 - Filtros da v1: **gênero, título, ordenação, idioma**.
 - Home: **continuar assistindo, populares/em alta, explorar gêneros e Novos**.
 - Novos: **temporada atual** pelo Miruro, ordenada por data do AniList (mais recente primeiro).
-- `ani "título"`: **direto à busca**; a home só abre sem argumentos.
+- `anibr "título"`: **direto à busca**; a home só abre sem argumentos.
 
 ### 2. Fluxo e layout
 
-`ani` → home → resultados → detalhe → episódios/idioma/qualidade → player.
+`anibr` → home → resultados → detalhe → episódios/idioma/qualidade → player.
 
-Header “ANI CLI”; busca no topo; chips de filtro; abas Continuar/Populares/Novos/Gêneros; lista com painel de detalhes; rodapé de atalhos. Teclado: setas/`j k`, `/` busca, `Tab` foca filtros, `⏎` abre, `?` ajuda, `q` sai. Mouse: clique em chip/linha e scroll; regiões recalculadas no resize.
+Header “AniBr”; busca no topo; chips de filtro; abas Continuar/Populares/Novos/Gêneros; lista com painel de detalhes; rodapé de atalhos. Teclado: setas/`j k`, `/` busca, `Tab` foca filtros, `⏎` abre, `?` ajuda, `q` sai. Mouse: clique em chip/linha e scroll; regiões recalculadas no resize.
 
 ### 3. Dados e filtros
 
@@ -67,7 +67,7 @@ Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > E
 
 ### 6. Fases
 
-- **A — Home (concluída)**: busca título/gênero, ordenação, preferência de idioma, Continuar/Populares/Gêneros, mouse, hand-off; `ani "x"` direto preservado.
+- **A — Home (concluída)**: busca título/gênero, ordenação, preferência de idioma, Continuar/Populares/Gêneros, mouse, hand-off; `anibr "x"` direto preservado.
 - **B — Detalhe rico (concluída)**: episódios, áudio/legenda, player no app e fallback.
 - **B.1 — Novos (concluída)**: temporada atual + datas do AniList, do mais recente ao mais antigo.
 - **C — Escala**: histórico próprio/continuar completo, carga incremental por cursor, cache e capas opcionais no kitty.
@@ -75,7 +75,7 @@ Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > E
 
 ### 7. Entregue na Fase A
 
-- [x] `cmd/ani-home` + `bin/ani-home`; `bin/ani` sem argumentos abre a home (fallback para ani-cli).
+- [x] `cmd/anibr-home` + `bin/anibr-home`; `bin/anibr` sem argumentos abre a home (fallback para ani-cli).
 - [x] `internal/miruro`: busca com `q`/`genres`/`cursor`, parser e fixtures HTML.
 - [x] `internal/ui/home*`: Continuar/Populares/Novos/Gêneros, filtros, mouse e hand-off.
 - [x] Histórico: lê `ani-hsts` para “Continuar”; resolvedor por título exato.
@@ -86,7 +86,7 @@ Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > E
 - [x] Watch parser (`internal/miruro/watch.go`): episódios, streams, legendas.
 - [x] Áudio a partir dos masters HLS; original + dublagens; padrão PT se existir.
 - [x] Legendas PT/EN/etc. baixadas com o referer do ssub; ASS/VTT/SRT por conteúdo.
-- [x] Player com `--alang`, legenda local, headers e wrapper `src/ani-mpv`; fallback `f`.
+- [x] Player com `--alang`, legenda local, headers e wrapper `src/anibr-mpv`; fallback `f`.
 - [x] Aba Novos com `internal/anilist`, filtro de temporada e ordem por lançamento.
 
 Próximo: **Fase C** — histórico próprio, paginação por cursor e cache.

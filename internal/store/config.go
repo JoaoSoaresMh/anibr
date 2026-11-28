@@ -43,6 +43,17 @@ func normalizeLanguage(language string) string {
 // ConfigPath segue XDG_CONFIG_HOME.
 func ConfigPath() string {
 	if dir := os.Getenv("XDG_CONFIG_HOME"); dir != "" {
+		return filepath.Join(dir, "anibr", "config.json")
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(home, ".config", "anibr", "config.json")
+}
+
+func legacyConfigPath() string {
+	if dir := os.Getenv("XDG_CONFIG_HOME"); dir != "" {
 		return filepath.Join(dir, "ani-cli-ui", "config.json")
 	}
 	home, err := os.UserHomeDir()
@@ -53,6 +64,7 @@ func ConfigPath() string {
 }
 
 // LoadConfig lê a configuração; ausente ou inválida vira o padrão.
+// Também migra a preferência do nome antigo (ani-cli-ui) uma vez.
 func LoadConfig() Config {
 	cfg := Config{Language: DefaultLanguage}
 	path := ConfigPath()
@@ -60,6 +72,20 @@ func LoadConfig() Config {
 		return cfg
 	}
 	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		legacy := legacyConfigPath()
+		if legacy != "" && legacy != path {
+			if old, readErr := os.ReadFile(legacy); readErr == nil {
+				var migrated Config
+				if json.Unmarshal(old, &migrated) == nil {
+					migrated.Language = normalizeLanguage(migrated.Language)
+					_ = SaveConfig(migrated)
+					return migrated
+				}
+			}
+		}
+		return cfg
+	}
 	if err != nil {
 		return cfg
 	}

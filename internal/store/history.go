@@ -1,4 +1,4 @@
-// Package store lê o histórico do ani-cli e a configuração da ANI CLI.
+// Package store lê o histórico do ani-cli e a configuração da AniBr.
 package store
 
 import (

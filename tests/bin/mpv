@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Player falso: registra os argumentos recebidos (o ani-cli usa nohup e descarta stdout).
-if [ -n "${ANI_SMOKE_PLAYER_LOG:-}" ]; then
-    printf '%s\n' "$*" >>"$ANI_SMOKE_PLAYER_LOG"
+if [ -n "${ANIBR_SMOKE_PLAYER_LOG:-}" ]; then
+    printf '%s\n' "$*" >>"$ANIBR_SMOKE_PLAYER_LOG"
 else
     printf '[fake-mpv] %s\n' "$*"
 fi

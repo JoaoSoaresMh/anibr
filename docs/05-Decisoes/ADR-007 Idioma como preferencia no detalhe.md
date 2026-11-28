@@ -50,4 +50,4 @@ O ani-cli filtra legendas em inglês e não escolhe o idioma do `--dub`. Filtrar
 - `docs/04-Mudancas/Plano da Interface Principal.md` — [[Plano da Interface Principal]]
 - `docs/02-Modulos/Modulo Camada Miruro.md` — [[Modulo Camada Miruro]]
 - `docs/02-Modulos/Modulo Detalhe.md` — [[Modulo Detalhe]]
-- `docs/05-Decisoes/ADR-006 Home ANI CLI faseada.md` — [[ADR-006 Home ANI CLI faseada]]
+- `docs/05-Decisoes/ADR-006 Home AniBr faseada.md` — [[ADR-006 Home AniBr faseada]]

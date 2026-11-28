@@ -16,7 +16,7 @@ const (
 	agent   = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 )
 
-// FileFetcher lê um HTML local; usado por ANI_HOME_SOURCE nos testes.
+// FileFetcher lê um HTML local; usado por ANIBR_HOME_SOURCE nos testes.
 type FileFetcher struct {
 	Path       string
 	WatchPath  string
@@ -66,17 +66,17 @@ type CurlFetcher struct {
 	Agent  string
 }
 
-// NewFetcher escolhe ANI_HOME_SOURCE (testes) ou curl-impersonate.
+// NewFetcher escolhe ANIBR_HOME_SOURCE (testes) ou curl-impersonate.
 func NewFetcher() (Fetcher, error) {
-	if path := os.Getenv("ANI_HOME_SOURCE"); path != "" {
+	if path := os.Getenv("ANIBR_HOME_SOURCE"); path != "" {
 		return FileFetcher{
 			Path:       path,
-			WatchPath:  os.Getenv("ANI_HOME_WATCH_SOURCE"),
-			MasterPath: os.Getenv("ANI_HOME_MASTER_SOURCE"),
+			WatchPath:  os.Getenv("ANIBR_HOME_WATCH_SOURCE"),
+			MasterPath: os.Getenv("ANIBR_HOME_MASTER_SOURCE"),
 		}, nil
 	}
 
-	bin := os.Getenv("ANI_HOME_CURL")
+	bin := os.Getenv("ANIBR_HOME_CURL")
 	if bin == "" {
 		for _, candidate := range []string{"curl_firefox135", "curl_chrome136", "curl_chrome116", "curl_ff117", "curl"} {
 			if path, err := exec.LookPath(candidate); err == nil {

@@ -37,7 +37,7 @@ type Invocation struct {
 // O último argumento é sempre o prompt; os anteriores podem conter --filter.
 func ParseInvocation(args []string) (Invocation, error) {
 	if len(args) == 0 {
-		return Invocation{}, fmt.Errorf("uso: ani-menu [flags...] <prompt>")
+		return Invocation{}, fmt.Errorf("uso: anibr-menu [flags...] <prompt>")
 	}
 
 	inv := Invocation{Prompt: args[len(args)-1]}
@@ -107,9 +107,9 @@ func ReadItems(r io.Reader) ([]string, error) {
 }
 
 // ReadText obtém a query do modo texto (stdin vazio).
-// Ordem: ANI_MENU_TEXT_SOURCE (testes), /dev/tty (uso real), fallback.
+// Ordem: ANIBR_MENU_TEXT_SOURCE (testes), /dev/tty (uso real), fallback.
 func ReadText(fallback io.Reader) (string, error) {
-	if path := os.Getenv("ANI_MENU_TEXT_SOURCE"); path != "" {
+	if path := os.Getenv("ANIBR_MENU_TEXT_SOURCE"); path != "" {
 		if f, err := os.Open(path); err == nil {
 			defer f.Close()
 			return firstLine(f)

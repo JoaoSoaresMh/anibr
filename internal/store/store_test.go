@@ -57,10 +57,29 @@ func TestConfigRoundTrip(t *testing.T) {
 	}
 }
 
+func TestConfigMigratesLegacy(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	legacy := filepath.Join(dir, "ani-cli-ui", "config.json")
+	if err := os.MkdirAll(filepath.Dir(legacy), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacy, []byte(`{"language":"en"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := LoadConfig(); got.Language != "en" {
+		t.Errorf("language = %q", got.Language)
+	}
+	fresh := filepath.Join(dir, "anibr", "config.json")
+	if _, err := os.Stat(fresh); err != nil {
+		t.Errorf("config nova não foi criada: %v", err)
+	}
+}
+
 func TestConfigInvalid(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
-	path := filepath.Join(dir, "ani-cli-ui", "config.json")
+	path := filepath.Join(dir, "anibr", "config.json")
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -3,10 +3,10 @@
 prompt="${!#}"
 input=$(cat)
 
-[ -n "${ANI_SMOKE_MENU_LOG:-}" ] && printf '%s\n' "$prompt" >>"$ANI_SMOKE_MENU_LOG"
+[ -n "${ANIBR_SMOKE_MENU_LOG:-}" ] && printf '%s\n' "$prompt" >>"$ANIBR_SMOKE_MENU_LOG"
 
 if [ -z "$input" ]; then
-    printf '%s\n' "${ANI_SMOKE_QUERY:-naruto}"
+    printf '%s\n' "${ANIBR_SMOKE_QUERY:-naruto}"
     exit 0
 fi
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testes de contrato do ani-menu (offline, sem rede e sem TUI interativa).
+# Testes de contrato do anibr-menu (offline, sem rede e sem TUI interativa).
 # Roda a mesma suíte contra o protótipo fzf e o binário Go, quando presentes.
 set -euo pipefail
 
@@ -50,7 +50,7 @@ run_suite() {
         ok 'prompt fora do stdout'
     fi
 
-    out=$(ANI_MENU_TEXT_SOURCE="$fix/search.txt" "$menu" 'Search anime: ' </dev/null)
+    out=$(ANIBR_MENU_TEXT_SOURCE="$fix/search.txt" "$menu" 'Search anime: ' </dev/null)
     esperar 'modo texto: lê a query' 'naruto' "$out"
 
     set +e
@@ -68,13 +68,13 @@ run_suite() {
     fi
 }
 
-printf 'Contrato do ani-menu\n'
-run_suite "$root/src/ani-menu.sh" 'protótipo fzf'
+printf 'Contrato do anibr-menu\n'
+run_suite "$root/src/anibr-menu.sh" 'protótipo fzf'
 
-if [ -x "$root/bin/ani-menu" ]; then
-    run_suite "$root/bin/ani-menu" 'TUI Go'
+if [ -x "$root/bin/anibr-menu" ]; then
+    run_suite "$root/bin/anibr-menu" 'TUI Go'
 else
-    printf '\n[TUI Go]\n  pulado: bin/ani-menu não existe (rode ./build.sh)\n'
+    printf '\n[TUI Go]\n  pulado: bin/anibr-menu não existe (rode ./build.sh)\n'
 fi
 
 printf '\n'

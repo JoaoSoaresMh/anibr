@@ -24,7 +24,7 @@ Concentra as decisões de mídia — qual link tocar, com quais headers, legenda
 - [[Modulo CLI e Configuracao]] — `player_function`, `quality`, `no_detach`
 - [[Modulo Menu e Contrato de UI]] — menu de qualidade e pós-episódio
 - [[Modulo Historico]] — `update_history` após tocar
-- [[Modulo Player Wrapper]] — `src/ani-mpv` corrige os segmentos HLS
+- [[Modulo Player Wrapper]] — `src/anibr-mpv` corrige os segmentos HLS
 
 ## Quem depende dele
 
@@ -51,10 +51,10 @@ Chama `miruro_media <ep_no> <mode>`; se falhar, `die "No sources found for $mode
 - `ani-skip` gera `--script-opts` quando `--skip`.
 - Espera players anteriores (`wait`).
 - Monta headers `Origin`, flags HLS, `--audio-file`, `--sub-file`, título.
-- `case "$player_function"` cobre `debug`, `android_mpv`, `vlc`, `flatpak mpv`, `mpv`, `iina`, `syncplay`, `download`, `catt`, `iSH` e fallback genérico. O ramo é escolhido pelo **nome** do executável: o wrapper `src/ani-mpv` cai em `*mpv*`, que passa headers e legenda.
+- `case "$player_function"` cobre `debug`, `android_mpv`, `vlc`, `flatpak mpv`, `mpv`, `iina`, `syncplay`, `download`, `catt`, `iSH` e fallback genérico. O ramo é escolhido pelo **nome** do executável: o wrapper `src/anibr-mpv` cai em `*mpv*`, que passa headers e legenda.
 - Com `no_detach=0` (default), mpv roda em background (`nohup ... &`); o menu pós-play aparece imediatamente com fzf e espera o player fechar com menus externos (`[ "$menu_program" != "fzf" ] && wait`, linha 442).
 - `--dub`/`ANI_CLI_MODE=dub` troca para a trilha `dub`; o script não escolhe idioma — [[Modulo Camada Miruro]].
-- O detalhe do app (Fase B) tem caminho próprio: watch parser, `--alang`/`--sub-file` e `src/ani-mpv`; o ani-cli continua no hand-off e no fallback `f` — [[Modulo Detalhe]].
+- O detalhe do app (Fase B) tem caminho próprio: watch parser, `--alang`/`--sub-file` e `src/anibr-mpv`; o ani-cli continua no hand-off e no fallback `f` — [[Modulo Detalhe]].
 
 ### 4. Loop pós-episódio (686–707)
 

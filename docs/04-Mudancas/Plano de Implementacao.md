@@ -42,8 +42,8 @@ Decisões aplicáveis: **Go + Bubble Tea**, **lista + painel de detalhes**, **Ay
 
 #### 1A — Protótipo fzf tematizado
 
-- [x] `src/ani-menu.sh`: tema Ayaka, prompt/header, preview, modo texto quando stdin vazio.
-- [x] `bin/ani`: exporta `ANI_CLI_MENU` e `ANI_CLI_MENU_FLAGS` e chama `/usr/bin/ani-cli`.
+- [x] `src/anibr-menu.sh`: tema Ayaka, prompt/header, preview, modo texto quando stdin vazio.
+- [x] `bin/anibr`: exporta `ANI_CLI_MENU` e `ANI_CLI_MENU_FLAGS` e chama `/usr/bin/ani-cli`.
 - [x] Fixtures reais: busca, animes, episódios, qualidade, pós-play, stdin vazio.
 - [x] `tests/contract.sh`: cada fixture devolve linha válida, sem decoração.
 - [x] Teste de fumaça com player falso (sem abrir vídeo).
@@ -60,34 +60,34 @@ Aceite 1A (28/11/2026): busca textual abre, Esc cancela sem erro, player falso r
 - [x] Campo de busca fixo no topo com filtro incremental.
 - [x] Modo texto (stdin vazio), seleção única, intervalo e cancelamento.
 - [x] Testes `go test` dos parsers de linha e do protocolo.
-- [x] Trocar o symlink `~/.local/bin/ani-menu` para o binário Go.
+- [x] Trocar o symlink `~/.local/bin/anibr-menu` para o binário Go.
 - [x] Manter `tests/contract.sh` passando (mesmas fixtures, agora nas duas implementações).
 - [x] Teste e2e por pty: animes → episódios → player falso → pós-play → saída limpa.
 
-Aceite 1B (verificado em 28/11/2026): paridade funcional com 1A, sem regressão no contrato; `go vet` limpo; `go test ./...` verde; binário único em `bin/ani-menu` (3,4 MB).
+Aceite 1B (verificado em 28/11/2026): paridade funcional com 1A, sem regressão no contrato; `go vet` limpo; `go test ./...` verde; binário único em `bin/anibr-menu` (3,4 MB).
 
 #### 1C — Reprodução (correção)
 
 - [x] Diagnosticar segmentos com extensão falsa (`not in allowed_segment_extensions`).
-- [x] `src/ani-mpv` com `--demuxer-lavf-o=extension_picky=0`.
-- [x] `bin/ani` exporta o wrapper sem sobrescrever `ANI_CLI_PLAYER` e sem afetar `-d`.
+- [x] `src/anibr-mpv` com `--demuxer-lavf-o=extension_picky=0`.
+- [x] `bin/anibr` exporta o wrapper sem sobrescrever `ANI_CLI_PLAYER` e sem afetar `-d`.
 - [x] `tests/player.sh` e validação headless com mpv real (h264 + aac, sem 403).
 
-Aceite 1C (28/11/2026): `ani "naruto"` reproduz vídeo e áudio; `ani-cli` direto continua sem a correção (documentado). Detalhes em [[Modulo Player Wrapper]] e [[ADR-004 Segmentos HLS com extensao falsa]].
+Aceite 1C (28/11/2026): `anibr "naruto"` reproduz vídeo e áudio; `ani-cli` direto continua sem a correção (documentado). Detalhes em [[Modulo Player Wrapper]] e [[ADR-004 Segmentos HLS com extensao falsa]].
 
 #### 1D — Busca por gênero
 
-- [x] `src/ani-genres` (18 gêneros, `?genres=`, parser igual ao `miruro_search`).
-- [x] `bin/ani --genre [gênero]`: seletor na TUI; `-S`/`-c` recusados.
+- [x] `src/anibr-genres` (18 gêneros, `?genres=`, parser igual ao `miruro_search`).
+- [x] `bin/anibr --genre [gênero]`: seletor na TUI; `-S`/`-c` recusados.
 - [x] Encadeamento com `ANI_CLI_EXACT=1 -S 1 <título>` e `tests/genres.sh` offline.
 
-Aceite 1D (28/11/2026): `ani --genre Sci-Fi` e `ani --genre` (seletor) chegaram ao player pelo pty. Limite: primeira página (24). Detalhes em [[Modulo Generos]] e [[ADR-005 Busca por genero sem fork]].
+Aceite 1D (28/11/2026): `anibr --genre Sci-Fi` e `anibr --genre` (seletor) chegaram ao player pelo pty. Limite: primeira página (24). Detalhes em [[Modulo Generos]] e [[ADR-005 Busca por genero sem fork]].
 
 ### Fase 2 — Player wrapper (opcional)
 
-`src/ani-mpv` já repassa tudo (1C). Falta IPC/OSD e config.
+`src/anibr-mpv` já repassa tudo (1C). Falta IPC/OSD e config.
 
-- [ ] `--input-ipc-server`, OSD/atalhos e `~/.config/ani-cli-ui/player.conf`.
+- [ ] `--input-ipc-server`, OSD/atalhos e `~/.config/anibr/player.conf`.
 - [ ] Teste com stream real e com `--no-detach`; o pós-play deve seguir funcionando.
 
 ### Fase 3 — Dados ricos (condicional)
@@ -109,7 +109,7 @@ Só se a UI precisar de capa/sinopse/IDs: avaliar `--json` upstream (e a mensage
 1. **Pular a Fase 0/1**: implementar UI antes de fixar o contrato gera retrabalho quando o upstream mudar `nth`.
 2. **Fase 2 sem Fase 1**: player customizado sem menu customizado cria duas fontes de configuração divergentes.
 3. **Fork prematuro**: começar pela Fase 3 multiplica o custo de cada release do upstream.
-4. **Symlinks antes do código**: `~/.local/bin/ani` apontando para arquivo inexistente quebra `ani` silenciosamente.
+4. **Symlinks antes do código**: `~/.local/bin/anibr` apontando para arquivo inexistente quebra `anibr` silenciosamente.
 5. **Não atualizar o vault**: decisões mudam e o mapa passa a mentir, induzindo edições no arquivo errado.
 
 ## Arquivos Relacionados

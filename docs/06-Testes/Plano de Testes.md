@@ -6,7 +6,7 @@ Estratégia de verificação da UI sem depender de vídeo real: fixtures do cont
 
 ## Para que serve
 
-Provar que o `ani-menu` continua compatível depois de cada `paru -Syu`, sem abrir episódios nem gastar banda.
+Provar que o `anibr-menu` continua compatível depois de cada `paru -Syu`, sem abrir episódios nem gastar banda.
 
 ## Onde está
 
@@ -32,11 +32,11 @@ Provar que o `ani-menu` continua compatível depois de cada `paru -Syu`, sem abr
 
 ### 1. Testes de contrato (offline)
 
-`tests/contract.sh` roda a mesma suíte contra `src/ani-menu.sh` e `bin/ani-menu` (quando compilado). Cada fixture entra via stdin com `--filter` e a saída é comparada:
+`tests/contract.sh` roda a mesma suíte contra `src/anibr-menu.sh` e `bin/anibr-menu` (quando compilado). Cada fixture entra via stdin com `--filter` e a saída é comparada:
 
 | Fixture | Entrada | Verificação |
 |---|---|---|
-| `search.txt` | query `naruto` + stdin vazio | modo texto lê a query via `ANI_MENU_TEXT_SOURCE` |
+| `search.txt` | query `naruto` + stdin vazio | modo texto lê a query via `ANIBR_MENU_TEXT_SOURCE` |
 | `anime-list.stdin` | `1 Naruto` etc. | devolve a linha escolhida sem decoração |
 | `episodes.stdin` | `1`…`12` | devolve exatamente o episódio filtrado |
 | `quality.stdin` | `1080p`, `720p` | devolve valor existente |
@@ -54,7 +54,7 @@ Asserções mínimas:
 
 - `internal/menu`: detecção de tela, parse de `--filter`, leitura de itens com TAB/espaços, filtro com âncoras/negação/AND, emissão da seleção e modo texto.
 - `internal/ui`: filtro incremental, escolha, cancelamento, navegação (`j/k/g/G`), marcas de episódios em ordem original, ajuda e renderização em largura normal/estreita.
-- `tests/player.sh`: wrapper do mpv, flag `extension_picky=0` e exportação em `bin/ani`.
+- `tests/player.sh`: wrapper do mpv, flag `extension_picky=0` e exportação em `bin/anibr`.
 - `tests/genres.sh`: lista, parser, normalização, encadeamento e conflito de flags.
 - `internal/ui/home_test.go` + `detail_test.go` e `internal/anilist`: layout, mouse, ordenação, idiomas, datas e histórico.
 
@@ -62,13 +62,13 @@ Asserções mínimas:
 
 1. `tests/bin/mpv` registra os argumentos e sai 0.
 2. Rodar com `PATH=tests/bin:$PATH` e `ANI_CLI_PLAYER=mpv`.
-3. Executar `ani -S 1 -e 1 "naruto"` — `-S 1` escolhe o primeiro anime sem abrir o menu, então o smoke valida o encanamento, não as telas (`-e 1-1` viraria range até o fim).
+3. Executar `anibr -S 1 -e 1 "naruto"` — `-S 1` escolhe o primeiro anime sem abrir o menu, então o smoke valida o encanamento, não as telas (`-e 1-1` viraria range até o fim).
 4. Critérios: aparece `miruro links fetched` e o player falso recebe URL com `--referrer` e `--force-media-title`.
 5. Encerrar com `quit` no menu pós-play.
 
 ### 4. Teste de integração (pty + rede)
 
-`tests/e2e.py [query]` abre um pty, roda `bin/ani <query>` com o player falso e espera as telas da TUI:
+`tests/e2e.py [query]` abre um pty, roda `bin/anibr <query>` com o player falso e espera as telas da TUI:
 
 1. `Animes` → `⏎` no primeiro resultado.
 2. `Episódios` → `⏎` no episódio 1.

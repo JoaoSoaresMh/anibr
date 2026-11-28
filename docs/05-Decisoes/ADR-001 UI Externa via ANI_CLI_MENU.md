@@ -10,9 +10,9 @@ O ani-cli 5.2 não tem plugin, tema nem arquivo de config. Toda interação pass
 
 ## Decisão
 
-Construir a nova UI como um executável externo plugado em `ANI_CLI_MENU`, com um wrapper `bin/ani` que exporta a variável e chama `/usr/bin/ani-cli`. Nenhum arquivo do pacote é alterado.
+Construir a nova UI como um executável externo plugado em `ANI_CLI_MENU`, com um wrapper `bin/anibr` que exporta a variável e chama `/usr/bin/ani-cli`. Nenhum arquivo do pacote é alterado.
 
-A implementação atual é a TUI em Go (`bin/ani-menu`), com o protótipo fzf (`src/ani-menu.sh`) mantido como fallback. O detalhamento da separação stdin/stdout/`/dev/tty` está em [[ADR-003 TUI em Go com UI no tty]].
+A implementação atual é a TUI em Go (`bin/anibr-menu`), com o protótipo fzf (`src/anibr-menu.sh`) mantido como fallback. O detalhamento da separação stdin/stdout/`/dev/tty` está em [[ADR-003 TUI em Go com UI no tty]].
 
 ## Consequências
 

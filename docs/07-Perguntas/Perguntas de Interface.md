@@ -102,7 +102,7 @@ Resposta: **Incremental**: protótipo fzf tematizado agora, TUI em Go depois
 
 ## O que pode quebrar se for alterado
 
-1. **Stack escolhida sem checar dependências**: Textual exige Python e pipx; Bubble Tea exige Go; o wrapper `bin/ani` precisa refletir isso.
+1. **Stack escolhida sem checar dependências**: Textual exige Python e pipx; Bubble Tea exige Go; o wrapper `bin/anibr` precisa refletir isso.
 2. **Layout com capas sem Fase 3**: prometer pôsteres na Fase 1 gera expectativa que o contrato do menu não cumpre.
 3. **Tema divergente do kitty**: cores fixas fora da paleta Ayaka criam contraste ruim e quebram a sensação de integração.
 4. **Atalhos conflitantes com o player**: `q` no menu e `q` no mpv precisam de contexto claro para não encerrar a coisa errada.

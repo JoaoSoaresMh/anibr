@@ -15,13 +15,13 @@ Tirar do ani-cli a escolha de idioma e dar uma reprodução previsível em PT-BR
 - `internal/ui/detail_view.go` — layout, mouse e render
 - `tests/detail_e2e.py`, `tests/fixtures/watch.html`, `tests/fixtures/master.m3u8`
 - `tests/bin/mpv-stub` — player falso
-- `src/ani-mpv` — wrapper real (extension_picky)
+- `src/anibr-mpv` — wrapper real (extension_picky)
 
 ## Do que depende
 
 - [[Modulo Camada Miruro]] — watch page, providers e masters HLS
 - [[Modulo Home]] — abre o detalhe ao escolher um anime
-- [[Modulo Player Wrapper]] — `src/ani-mpv`
+- [[Modulo Player Wrapper]] — `src/anibr-mpv`
 - [[ADR-007 Idioma como preferencia no detalhe]]
 - `curl-impersonate`
 
@@ -64,7 +64,7 @@ A legenda é baixada com o **referer do provedor do ssub** (não do áudio) para
 - áudio original → primeiro stream de `sub`/`ssub`;
 - dublado → stream do mesmo provider/server da opção; fallback para qualquer dub.
 
-O player recebe `--referrer`, `Origin`, `--sub-file` (arquivo local), `--alang=<código>` para dublagem e `--force-media-title`. O wrapper `src/ani-mpv` adiciona `extension_picky=0`.
+O player recebe `--referrer`, `Origin`, `--sub-file` (arquivo local), `--alang=<código>` para dublagem e `--force-media-title`. O wrapper `src/anibr-mpv` adiciona `extension_picky=0`.
 
 ### 5. Tela e teclado
 

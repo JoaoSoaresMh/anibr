@@ -6,7 +6,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/joaoh/ani-cli-ui/internal/miruro"
+	"github.com/yourname/anibr/internal/miruro"
 )
 
 func detailFixture() DetailModel {
@@ -67,7 +67,7 @@ func TestBuildSubChoices(t *testing.T) {
 func TestDetailView(t *testing.T) {
 	m := detailFixture()
 	view := m.View()
-	for _, want := range []string{"ANI CLI", "Áudio", "Legenda", "Portuguese", "Episódio 1", "⏎ tocar"} {
+	for _, want := range []string{"AniBr", "Áudio", "Legenda", "Portuguese", "Episódio 1", "⏎ tocar"} {
 		if !strings.Contains(view, want) {
 			t.Errorf("view não contém %q", want)
 		}

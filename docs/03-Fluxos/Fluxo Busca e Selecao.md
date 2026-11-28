@@ -64,11 +64,11 @@ sequenceDiagram
 6. **Episódios**: `miruro_episodes` lista números; `nth` aceita um ou um intervalo.
 7. **Saída**: `anime_id`, `anime_title`, `ep_list`, `ep_no` alimentam o [[Fluxo Reproducao]].
 
-O wrapper também oferece entrada por gênero: `ani --genre` resolve a lista via Miruro antes de cair neste mesmo fluxo, com `ANI_CLI_EXACT=1 -S 1`, então `anime_id`, `ep_list` e `ep_no` seguem idênticos. Ver [[Modulo Generos]].
+O wrapper também oferece entrada por gênero: `anibr --genre` resolve a lista via Miruro antes de cair neste mesmo fluxo, com `ANI_CLI_EXACT=1 -S 1`, então `anime_id`, `ep_list` e `ep_no` seguem idênticos. Ver [[Modulo Generos]].
 
 ## O que pode quebrar se for alterado
 
-1. **Menu de texto confundido com lista**: um `ani-menu` que sempre espera seleção quebra a etapa 1, porque ali o stdin chega vazio.
+1. **Menu de texto confundido com lista**: um `anibr-menu` que sempre espera seleção quebra a etapa 1, porque ali o stdin chega vazio.
 2. **Numeração divergente**: se a UI reordena ou renumera resultados, o `-S N` passa a apontar para outro anime.
 3. **Índice fora da lista**: `-S` maior que o número de resultados produz `Invalid anime selection` (linha 656).
 4. **Falha de rede no meio**: erro em `miruro_episodes` encerra com `exit 1` sem voltar ao menu de animes.

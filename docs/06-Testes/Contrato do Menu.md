@@ -6,13 +6,13 @@ Especificação do protocolo entre o ani-cli e o programa definido em `ANI_CLI_M
 
 ## Para que serve
 
-É a especificação que o `ani-menu` deve cumprir. Qualquer implementação que a respeite funciona em todas as telas sem alterar o script.
+É a especificação que o `anibr-menu` deve cumprir. Qualquer implementação que a respeite funciona em todas as telas sem alterar o script.
 
 ## Onde está
 
 - Emissor: `/usr/bin/ani-cli` linhas 9–35 (`menu`, `nth`)
 - Consumidores: linhas 629–650, 652, 680, 694
-- Implementações: `bin/ani-menu` (TUI Go, principal) — [[Modulo UI TUI]] — e `src/ani-menu.sh` (protótipo fzf, fallback) — [[Modulo UI Prototipo]]
+- Implementações: `bin/anibr-menu` (TUI Go, principal) — [[Modulo UI TUI]] — e `src/anibr-menu.sh` (protótipo fzf, fallback) — [[Modulo UI Prototipo]]
 
 ## Do que depende
 
@@ -33,7 +33,7 @@ Especificação do protocolo entre o ani-cli e o programa definido em `ANI_CLI_M
 ### 1. Invocação
 
 ```text
-ani-menu [flags extras...] "<prompt>"
+anibr-menu [flags extras...] "<prompt>"
 ```
 
 - O **último argumento** é sempre o prompt (ex.: `"Select anime: "`).
@@ -76,7 +76,7 @@ O retorno passa por `cut -d " " -f 1` (linha 26). Portanto:
 
 ### 6. Modo texto (stdin vazio)
 
-Com `menu_program != fzf`, a busca é coletada por `query=$(: | menu "Search anime: " ...)` (linha 634). O programa precisa detectar stdin vazio e abrir entrada de texto. A TUI lê de `/dev/tty` (ou de `ANI_MENU_TEXT_SOURCE`, nos testes); o protótipo usa `read`.
+Com `menu_program != fzf`, a busca é coletada por `query=$(: | menu "Search anime: " ...)` (linha 634). O programa precisa detectar stdin vazio e abrir entrada de texto. A TUI lê de `/dev/tty` (ou de `ANIBR_MENU_TEXT_SOURCE`, nos testes); o protótipo usa `read`.
 
 ### 7. TTY e fallback
 
@@ -114,4 +114,4 @@ O contrato depende de `menu()` e `nth()`. Mudanças de versão devem ser revalid
 
 - `/usr/bin/ani-cli` — [[Modulo Menu e Contrato de UI]]
 - `docs/06-Testes/Plano de Testes.md` — [[Plano de Testes]]
-- `bin/ani-menu` / `src/ani-menu.sh` — [[Modulo UI TUI]] e [[Modulo UI Prototipo]]
+- `bin/anibr-menu` / `src/anibr-menu.sh` — [[Modulo UI TUI]] e [[Modulo UI Prototipo]]

@@ -13,9 +13,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/joaoh/ani-cli-ui/internal/anilist"
-	"github.com/joaoh/ani-cli-ui/internal/miruro"
-	"github.com/joaoh/ani-cli-ui/internal/store"
+	"github.com/yourname/anibr/internal/anilist"
+	"github.com/yourname/anibr/internal/miruro"
+	"github.com/yourname/anibr/internal/store"
 )
 
 // HomeTab é a seção ativa da home.
@@ -92,7 +92,7 @@ type homeDebounceMsg struct{ gen int }
 
 type homeExecDoneMsg struct{ err error }
 
-// HomeModel é a TUI principal aberta por `ani` sem argumentos.
+// HomeModel é a TUI principal aberta por `anibr` sem argumentos.
 type HomeModel struct {
 	client   *miruro.Client
 	history  []store.HistoryEntry
@@ -571,15 +571,15 @@ func (m HomeModel) handoffCmd(title, episode string) tea.Cmd {
 		return nil
 	}
 
-	bin := os.Getenv("ANCCI_ANI")
+	bin := os.Getenv("ANIBR_ANI")
 	if bin == "" {
-		if path, err := exec.LookPath("ani"); err == nil {
+		if path, err := exec.LookPath("anibr"); err == nil {
 			bin = path
 		}
 	}
 	if bin == "" {
 		return func() tea.Msg {
-			return homeExecDoneMsg{err: errors.New("ani não encontrado no PATH")}
+			return homeExecDoneMsg{err: errors.New("anibr não encontrado no PATH")}
 		}
 	}
 

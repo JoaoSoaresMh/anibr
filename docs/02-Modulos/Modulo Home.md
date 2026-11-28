@@ -2,22 +2,22 @@
 
 ## O que é
 
-A home aberta por `ani` sem argumentos: cabeçalho **ANI CLI**, busca, filtros, Continuar/Populares/Gêneros, mouse e hand-off para o ani-cli.
+A home aberta por `anibr` sem argumentos: cabeçalho **AniBr**, busca, filtros, Continuar/Populares/Gêneros, mouse e hand-off para o ani-cli.
 
 ## Para que serve
 
-Dar uma porta de entrada única e descobrível, sem decorar flags. `ani "título"` continua indo direto à busca; a home cuida da navegação e dos filtros.
+Dar uma porta de entrada única e descobrível, sem decorar flags. `anibr "título"` continua indo direto à busca; a home cuida da navegação e dos filtros.
 
 ## Onde está
 
-- `cmd/ani-home/main.go` — entrada, fetcher e programa Bubble Tea
+- `cmd/anibr-home/main.go` — entrada, fetcher e programa Bubble Tea
 - `internal/miruro/` — cliente, `curl-impersonate`, parser de `/search` e watch page
 - `internal/anilist/` — datas de lançamento para a aba Novos
 - `internal/store/` — histórico (`ani-hsts`) e configuração (`config.json`)
 - `internal/ui/home.go`, `home_layout.go`, `home_view.go` — modelo, hit-testing e render
 - `internal/ui/detail.go`, `detail_view.go` — episódios, idiomas e player
 - `tests/home_e2e.py`, `tests/detail_e2e.py`, `tests/fixtures/home-*.html` — e2e e fixtures
-- `bin/ani` — abre a home quando não há argumentos; fallback para ani-cli
+- `bin/anibr` — abre a home quando não há argumentos; fallback para ani-cli
 
 ## Do que depende
 
@@ -27,7 +27,7 @@ Dar uma porta de entrada única e descobrível, sem decorar flags. `ani "título
 - [[Modulo Generos]] — lista canônica de gêneros
 - [[Modulo Player Wrapper]] — reprodução após o detalhe
 - `curl-impersonate` e `miruro.cx`
-- [[ADR-006 Home ANI CLI faseada]] e [[ADR-007 Idioma como preferencia no detalhe]]
+- [[ADR-006 Home AniBr faseada]] e [[ADR-007 Idioma como preferencia no detalhe]]
 
 ## Quem depende dele
 
@@ -41,7 +41,7 @@ Dar uma porta de entrada única e descobrível, sem decorar flags. `ani "título
 
 ### 1. Entrada
 
-`bin/ani` sem argumentos executa `bin/ani-home` (se existir) e exporta `ANCCI_ANI` para o hand-off. Com qualquer argumento (`ani "x"`, `-c`, `-V`, `--genre`), o caminho antigo continua. Sem o binário da home, cai no ani-cli.
+`bin/anibr` sem argumentos executa `bin/anibr-home` (se existir) e exporta `ANIBR_ANI` para o hand-off. Com qualquer argumento (`anibr "x"`, `-c`, `-V`, `--genre`), o caminho antigo continua. Sem o binário da home, cai no ani-cli.
 
 ### 2. Tela
 
@@ -57,11 +57,11 @@ A aba calcula a temporada pelo mês (`WINTER`/`SPRING`/`SUMMER`/`FALL` + ano), b
 
 ### 4. Idioma
 
-O chip é uma **preferência** (PT-BR > English), salva em `~/.config/ani-cli-ui/config.json`. O detalhe aplica em áudio (se a fonte anunciar PT) e legenda; se não houver, usa japonês original + legenda PT ou inglês. Ver [[Modulo Detalhe]] e [[ADR-007 Idioma como preferencia no detalhe]].
+O chip é uma **preferência** (PT-BR > English), salva em `~/.config/anibr/config.json`. O detalhe aplica em áudio (se a fonte anunciar PT) e legenda; se não houver, usa japonês original + legenda PT ou inglês. Ver [[Modulo Detalhe]] e [[ADR-007 Idioma como preferencia no detalhe]].
 
 ### 5. Hand-off
 
-Escolher um anime em Populares/Novos/Resultados abre o detalhe (Fase B). O hand-off antigo a `ani -S 1 "<título>"` com `ANI_CLI_EXACT=1` continua em “Continuar” e no fallback `f` do detalhe. Se o título exato falhar, vale a limitação de duplicados do [[Modulo Generos]].
+Escolher um anime em Populares/Novos/Resultados abre o detalhe (Fase B). O hand-off antigo a `anibr -S 1 "<título>"` com `ANI_CLI_EXACT=1` continua em “Continuar” e no fallback `f` do detalhe. Se o título exato falhar, vale a limitação de duplicados do [[Modulo Generos]].
 
 ### 6. Mouse
 
@@ -69,7 +69,7 @@ Escolher um anime em Populares/Novos/Resultados abre o detalhe (Fase B). O hand-
 
 ### 7. Dados e cache
 
-`miruro.Client` usa `curl-impersonate` em produção e `ANI_HOME_SOURCE`/`ANI_HOME_WATCH_SOURCE` (fixtures) nos testes. O parser extrai ID, título (inglês → romaji), formato, status, episódios, nota, ano e descrição. A home carrega 24 itens por vez; paginação por cursor ainda não está na UI.
+`miruro.Client` usa `curl-impersonate` em produção e `ANIBR_HOME_SOURCE`/`ANIBR_HOME_WATCH_SOURCE` (fixtures) nos testes. O parser extrai ID, título (inglês → romaji), formato, status, episódios, nota, ano e descrição. A home carrega 24 itens por vez; paginação por cursor ainda não está na UI.
 
 ## O que pode quebrar se for alterado
 
@@ -83,9 +83,9 @@ Escolher um anime em Populares/Novos/Resultados abre o detalhe (Fase B). O hand-
 
 ## Arquivos Relacionados
 
-- `cmd/ani-home/main.go` — [[Modulo Home]]
+- `cmd/anibr-home/main.go` — [[Modulo Home]]
 - `internal/ui/detail.go` — [[Modulo Detalhe]]
-- `bin/ani` — [[Mapa de Arquivos]]
-- `docs/05-Decisoes/ADR-006 Home ANI CLI faseada.md` — [[ADR-006 Home ANI CLI faseada]]
+- `bin/anibr` — [[Mapa de Arquivos]]
+- `docs/05-Decisoes/ADR-006 Home AniBr faseada.md` — [[ADR-006 Home AniBr faseada]]
 - `docs/05-Decisoes/ADR-008 Novos por temporada com AniList.md` — [[ADR-008 Novos por temporada com AniList]]
 - `tests/home_e2e.py` — [[Plano de Testes]]

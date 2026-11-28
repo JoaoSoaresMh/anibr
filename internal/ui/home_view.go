@@ -6,8 +6,8 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/joaoh/ani-cli-ui/internal/miruro"
-	"github.com/joaoh/ani-cli-ui/internal/store"
+	"github.com/yourname/anibr/internal/miruro"
+	"github.com/yourname/anibr/internal/store"
 )
 
 var (
@@ -37,7 +37,7 @@ func (m HomeModel) View() string {
 }
 
 func (m HomeModel) homeTopBar(width int) string {
-	left := styleBrand.Render(" ANI CLI ") + styleTopBar.Render("  ·  Início ")
+	left := styleBrand.Render(" AniBr ") + styleTopBar.Render("  ·  Início ")
 	right := styleTopBar.Render(m.headerRight())
 	gap := width - lipgloss.Width(left) - lipgloss.Width(right)
 	if gap < 1 {

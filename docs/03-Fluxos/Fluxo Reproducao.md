@@ -56,8 +56,8 @@ sequenceDiagram
 
 1. **Fontes**: `get_video_link` chama `miruro_media "$ep_no" "$mode"` e aborta se não houver fonte.
 2. **Qualidade**: `select_quality` aplica `ANI_CLI_QUALITY` (`best` default) e separa headers/legenda/áudio.
-3. **Comando do player**: `play_episode` monta `--referrer`, `Origin`, flags HLS, `--sub-file`, `--audio-file`, título e URL. O wrapper `src/ani-mpv` entra como `player_function` e injeta `extension_picky=0` antes desses argumentos — ver [[Modulo Player Wrapper]].
-   O detalhe do app (Fase B) tem um caminho próprio: escolhe o stream/idioma e chama `src/ani-mpv` com `--alang`/`--sub-file` — ver [[Modulo Detalhe]].
+3. **Comando do player**: `play_episode` monta `--referrer`, `Origin`, flags HLS, `--sub-file`, `--audio-file`, título e URL. O wrapper `src/anibr-mpv` entra como `player_function` e injeta `extension_picky=0` antes desses argumentos — ver [[Modulo Player Wrapper]].
+   O detalhe do app (Fase B) tem um caminho próprio: escolhe o stream/idioma e chama `src/anibr-mpv` com `--alang`/`--sub-file` — ver [[Modulo Detalhe]].
 4. **Detach**: por padrão `nohup ... &`; com `--no-detach` o player roda em primeiro plano e o script espera.
 5. **Histórico**: `update_history` roda logo após disparar o player.
 6. **Pós-play**: o loop usa `nth "Playing episode ..."`; `next/previous` navegam em `ep_list`, `select` reabre a lista, `change_quality` filtra `links`.
@@ -70,7 +70,7 @@ sequenceDiagram
 3. **`next` no último episódio**: `sed -n '/^ep$/{n;p;}'` devolve vazio → `die "Out of range"`.
 4. **Menu pós-play multilinha**: devolver mais de uma ação (ex.: `next` e `quit`) não casa no `case` e cai em `quit` silencioso.
 5. **IPC ausente**: sem `--input-ipc-server`, a Fase 2 não consegue observar pausa/posição nem enviar comandos ao mpv.
-6. **Segmentos com extensão falsa**: sem `extension_picky=0`, o mpv abre preto e sem áudio (`not in allowed_segment_extensions`). O wrapper cobre o caminho `ani`; `ani-cli` direto continua sem a correção.
+6. **Segmentos com extensão falsa**: sem `extension_picky=0`, o mpv abre preto e sem áudio (`not in allowed_segment_extensions`). O wrapper cobre o caminho `anibr`; `ani-cli` direto continua sem a correção.
 
 ## Arquivos Relacionados
 

@@ -3,5 +3,5 @@
 {
     printf 'args=%s\n' "$*"
     printf 'exact=%s\n' "${ANI_CLI_EXACT:-}"
-} >>"${ANI_STUB_LOG:?}"
+} >>"${ANIBR_STUB_LOG:?}"
 exit 0

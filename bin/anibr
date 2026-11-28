@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
-# Wrapper da UI: aponta ANI_CLI_MENU para o ani-menu e delega ao pacote do sistema.
+# Wrapper da UI: aponta ANI_CLI_MENU para o anibr-menu e delega ao pacote do sistema.
 # Também oferece o modo gênero (--genre), que usa o filtro do Miruro e a TUI.
 set -eu
 
 root=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
-ani_cli="${ANI_CLI_BIN:-/usr/bin/ani-cli}"
+ani_cli="${ANIBR_ANI_CLI:-/usr/bin/ani-cli}"
 
 [ -x "$ani_cli" ] || {
-    printf 'ani: %s não encontrado (instale ani-cli)\n' "$ani_cli" >&2
+    printf 'anibr: %s não encontrado (instale ani-cli)\n' "$ani_cli" >&2
     exit 127
 }
 
 # Prefere a TUI em Go; usa o protótipo fzf enquanto o binário não existir.
-default_menu="$root/src/ani-menu.sh"
-if [ -x "$root/bin/ani-menu" ]; then
-    default_menu="$root/bin/ani-menu"
+default_menu="$root/src/anibr-menu.sh"
+if [ -x "$root/bin/anibr-menu" ]; then
+    default_menu="$root/bin/anibr-menu"
 fi
 
 export ANI_CLI_MENU="${ANI_CLI_MENU:-$default_menu}"
 
 # Corrige os segmentos HLS do Miruro (extensões falsas) sem afetar o download.
 if [ -z "${ANI_CLI_PLAYER:-}" ] && command -v mpv >/dev/null 2>&1; then
-    export ANI_CLI_PLAYER="$root/src/ani-mpv"
+    export ANI_CLI_PLAYER="$root/src/anibr-mpv"
 fi
 
 # --- modo gênero ---------------------------------------------------------
@@ -56,7 +56,7 @@ if [ "$genre_mode" = 1 ]; then
     for a in ${args[@]+"${args[@]}"}; do
         case "$a" in
             -S | --select-nth | -c | --continue)
-                printf 'ani: --genre não combina com %s (a seleção vem do gênero)\n' "$a" >&2
+                printf 'anibr: --genre não combina com %s (a seleção vem do gênero)\n' "$a" >&2
                 exit 2
                 ;;
         esac
@@ -71,14 +71,14 @@ if [ "$genre_mode" = 1 ]; then
     }
 
     if [ -z "$genre" ]; then
-        list="$("$root/src/ani-genres" list)" || exit 1
+        list="$("$root/src/anibr-genres" list)" || exit 1
         genre="$(printf '%s\n' "$list" | pick 'Select genre: ')" || exit 1
         [ -n "$genre" ] || exit 1
     fi
 
-    results="$("$root/src/ani-genres" search "$genre")" || exit 1
+    results="$("$root/src/anibr-genres" search "$genre")" || exit 1
     if [ -z "$results" ]; then
-        printf 'ani: nenhum anime encontrado para o gênero "%s"\n' "$genre" >&2
+        printf 'anibr: nenhum anime encontrado para o gênero "%s"\n' "$genre" >&2
         exit 1
     fi
 
@@ -98,10 +98,10 @@ if [ "$genre_mode" = 1 ]; then
 fi
 
 # Sem argumentos: abre a home; se o binário não existir, cai no ani-cli.
-if [ ${#args[@]} -eq 0 ] && [ -x "$root/bin/ani-home" ]; then
-    export ANCCI_ANI="${ANCCI_ANI:-$root/bin/ani}"
-    export ANCCI_MPV="${ANCCI_MPV:-$root/src/ani-mpv}"
-    exec "$root/bin/ani-home"
+if [ ${#args[@]} -eq 0 ] && [ -x "$root/bin/anibr-home" ]; then
+    export ANIBR_ANI="${ANIBR_ANI:-$root/bin/anibr}"
+    export ANIBR_MPV="${ANIBR_MPV:-$root/src/anibr-mpv}"
+    exec "$root/bin/anibr-home"
 fi
 
 exec "$ani_cli" ${args[@]+"${args[@]}"}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compila a TUI em Go para bin/ani-menu.
+# Compila a TUI em Go para bin/anibr-menu.
 set -eu
 
 root=$(cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)
@@ -11,7 +11,7 @@ command -v go >/dev/null || {
 }
 
 mkdir -p bin
-go build -trimpath -ldflags '-s -w' -o bin/ani-menu ./cmd/ani-menu
-go build -trimpath -ldflags '-s -w' -o bin/ani-home ./cmd/ani-home
-printf 'build: bin/ani-menu (%s), bin/ani-home (%s)\n' \
-    "$(du -h bin/ani-menu | cut -f 1)" "$(du -h bin/ani-home | cut -f 1)"
+go build -trimpath -ldflags '-s -w' -o bin/anibr-menu ./cmd/anibr-menu
+go build -trimpath -ldflags '-s -w' -o bin/anibr-home ./cmd/anibr-home
+printf 'build: bin/anibr-menu (%s), bin/anibr-home (%s)\n' \
+    "$(du -h bin/anibr-menu | cut -f 1)" "$(du -h bin/anibr-home | cut -f 1)"

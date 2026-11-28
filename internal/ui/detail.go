@@ -12,7 +12,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/joaoh/ani-cli-ui/internal/miruro"
+	"github.com/yourname/anibr/internal/miruro"
 )
 
 type detailLoadedMsg struct {
@@ -402,7 +402,7 @@ func (m DetailModel) playerCmd(spec miruro.PlaySpec) tea.Cmd {
 	wrapper := mpvWrapper()
 	if wrapper == "" {
 		return func() tea.Msg {
-			return detailPlayedMsg{err: errors.New("mpv/ani-mpv não encontrado")}
+			return detailPlayedMsg{err: errors.New("mpv/anibr-mpv não encontrado")}
 		}
 	}
 
@@ -428,15 +428,15 @@ func (m DetailModel) playerCmd(spec miruro.PlaySpec) tea.Cmd {
 }
 
 func (m DetailModel) fallbackCmd() tea.Cmd {
-	bin := os.Getenv("ANCCI_ANI")
+	bin := os.Getenv("ANIBR_ANI")
 	if bin == "" {
-		if path, err := exec.LookPath("ani"); err == nil {
+		if path, err := exec.LookPath("anibr"); err == nil {
 			bin = path
 		}
 	}
 	if bin == "" {
 		return func() tea.Msg {
-			return detailPlayedMsg{err: errors.New("ani não encontrado no PATH")}
+			return detailPlayedMsg{err: errors.New("anibr não encontrado no PATH")}
 		}
 	}
 	args := []string{"-S", "1"}
@@ -452,11 +452,11 @@ func (m DetailModel) fallbackCmd() tea.Cmd {
 }
 
 func mpvWrapper() string {
-	if wrapper := os.Getenv("ANCCI_MPV"); wrapper != "" {
+	if wrapper := os.Getenv("ANIBR_MPV"); wrapper != "" {
 		return wrapper
 	}
 	if exe, err := os.Executable(); err == nil {
-		candidate := filepath.Join(filepath.Dir(exe), "..", "src", "ani-mpv")
+		candidate := filepath.Join(filepath.Dir(exe), "..", "src", "anibr-mpv")
 		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
 			return candidate
 		}

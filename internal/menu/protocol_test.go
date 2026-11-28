@@ -116,7 +116,7 @@ func TestEmitSelection(t *testing.T) {
 }
 
 func TestReadTextFromSource(t *testing.T) {
-	t.Setenv("ANI_MENU_TEXT_SOURCE", "../../tests/fixtures/search.txt")
+	t.Setenv("ANIBR_MENU_TEXT_SOURCE", "../../tests/fixtures/search.txt")
 	q, err := ReadText(strings.NewReader("ignorado\n"))
 	if err != nil {
 		t.Fatal(err)

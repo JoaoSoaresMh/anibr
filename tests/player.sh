@@ -6,14 +6,14 @@ root=$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 
-PLAYER="$root/src/ani-mpv"
+PLAYER="$root/src/anibr-mpv"
 command -v "$PLAYER" >/dev/null || {
     printf 'player: %s não é executável\n' "$PLAYER" >&2
     exit 1
 }
 
 PATH="$root/tests/bin:$PATH" \
-ANI_SMOKE_PLAYER_LOG="$log" \
+ANIBR_SMOKE_PLAYER_LOG="$log" \
 "$PLAYER" --referrer=https://megaplay.buzz/ --force-media-title="Naruto Episode 1" \
     "https://example.invalid/index.m3u8"
 
@@ -40,11 +40,11 @@ case "$(basename "$PLAYER")" in
     *) printf '  FALHA nome do wrapper contém "mpv"\n'; falhas=$((falhas + 1)) ;;
 esac
 
-traco=$(env -u ANI_CLI_PLAYER bash -x "$root/bin/ani" -V 2>&1 || true)
-if printf '%s' "$traco" | grep -q 'ANI_CLI_PLAYER=.*ani-mpv'; then
-    printf '  ok   bin/ani exporta o wrapper\n'
+traco=$(env -u ANI_CLI_PLAYER ANIBR_ANI_CLI=/bin/true bash -x "$root/bin/anibr" -V 2>&1 || true)
+if printf '%s' "$traco" | grep -q 'ANI_CLI_PLAYER=.*anibr-mpv'; then
+    printf '  ok   bin/anibr exporta o wrapper\n'
 else
-    printf '  FALHA bin/ani exporta o wrapper\n'
+    printf '  FALHA bin/anibr exporta o wrapper\n'
     falhas=$((falhas + 1))
 fi
 

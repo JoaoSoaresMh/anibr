@@ -6,15 +6,15 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/joaoh/ani-cli-ui/internal/miruro"
-	"github.com/joaoh/ani-cli-ui/internal/store"
-	"github.com/joaoh/ani-cli-ui/internal/ui"
+	"github.com/yourname/anibr/internal/miruro"
+	"github.com/yourname/anibr/internal/store"
+	"github.com/yourname/anibr/internal/ui"
 )
 
 func main() {
 	fetcher, err := miruro.NewFetcher()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "ani-home:", err)
+		fmt.Fprintln(os.Stderr, "anibr-home:", err)
 		os.Exit(1)
 	}
 
@@ -29,7 +29,7 @@ func main() {
 		tea.WithMouseCellMotion(),
 	)
 	if _, err := program.Run(); err != nil {
-		fmt.Fprintln(os.Stderr, "ani-home:", err)
+		fmt.Fprintln(os.Stderr, "anibr-home:", err)
 		os.Exit(1)
 	}
 }

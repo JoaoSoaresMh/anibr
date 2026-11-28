@@ -6,17 +6,17 @@ A implementação principal da interface (Fase 1B): uma TUI em Go com Bubble Tea
 
 ## Para que serve
 
-Substituir o protótipo fzf por uma UI própria, mantendo exatamente o mesmo protocolo. É o componente que o wrapper `bin/ani` aponta por padrão quando o binário existe.
+Substituir o protótipo fzf por uma UI própria, mantendo exatamente o mesmo protocolo. É o componente que o wrapper `bin/anibr` aponta por padrão quando o binário existe.
 
 ## Onde está
 
-- `cmd/ani-menu/main.go` — entrada, leitura do stdin, `/dev/tty`, filtro offline
+- `cmd/anibr-menu/main.go` — entrada, leitura do stdin, `/dev/tty`, filtro offline
 - `internal/menu/protocol.go` — argumentos, telas, filtro, modo texto, emissão
 - `internal/ui/model.go` — estado, teclas, layout e detalhes
 - `internal/ui/theme.go` — paleta Ayaka e estilos
 - `internal/menu/protocol_test.go`, `internal/ui/model_test.go` — testes
-- `build.sh`, `install.sh`, `bin/ani` — build e integração
-- `bin/ani-menu` — binário gerado (ignorado no git)
+- `build.sh`, `install.sh`, `bin/anibr` — build e integração
+- `bin/anibr-menu` — binário gerado (ignorado no git)
 
 ## Do que depende
 
@@ -51,7 +51,7 @@ Sem isso, a TUI consumiria os itens como teclado ou sujaria o stdout com ANSI.
 |---|---|
 | `internal/menu` | interpretar argv, detectar tela, ler itens, filtrar, modo texto, emitir seleção |
 | `internal/ui` | modelo Bubble Tea, teclas, layout, detalhes, ajuda |
-| `cmd/ani-menu` | cola: stdin → itens, `/dev/tty` → programa, stdout → resultado |
+| `cmd/anibr-menu` | cola: stdin → itens, `/dev/tty` → programa, stdout → resultado |
 
 ### 3. Telas e comportamento
 
@@ -72,11 +72,11 @@ O prompt define `Screen` (Busca, Gêneros, Animes, Episódios, Qualidade, Pós-e
 
 ### 6. Modo texto
 
-Stdin vazio + tela de busca: lê de `ANI_MENU_TEXT_SOURCE` (testes), senão `/dev/tty`, senão do stdin. Query vazia encerra com código 1.
+Stdin vazio + tela de busca: lê de `ANIBR_MENU_TEXT_SOURCE` (testes), senão `/dev/tty`, senão do stdin. Query vazia encerra com código 1.
 
 ### 7. Build e integração
 
-`build.sh` compila com `-trimpath -ldflags '-s -w'`. `install.sh` builda e aponta `~/.local/bin/ani-menu` para o binário; se o build falhar, usa o protótipo. `bin/ani` prefere `bin/ani-menu` e cai para `src/ani-menu.sh`.
+`build.sh` compila com `-trimpath -ldflags '-s -w'`. `install.sh` builda e aponta `~/.local/bin/anibr-menu` para o binário; se o build falhar, usa o protótipo. `bin/anibr` prefere `bin/anibr-menu` e cai para `src/anibr-menu.sh`.
 
 ## O que pode quebrar se for alterado
 
@@ -84,13 +84,13 @@ Stdin vazio + tela de busca: lê de `ANI_MENU_TEXT_SOURCE` (testes), senão `/de
 2. **Ler a TUI do stdin**: com itens no stdin, as teclas nunca chegam; a tela congela. Use sempre `/dev/tty`.
 3. **Habilitar multi fora de episódios**: o pós-play receberia duas ações e o `case` cairia em `quit`.
 4. **Imprimir decoração na seleção**: `cut -d " " -f 1` no `nth` quebra com prefixos/ícones.
-5. **Binário não buildado**: `bin/ani-menu` é ignorado no git; clone novo precisa de `./install.sh` ou `./build.sh`, senão o wrapper usa o protótipo.
+5. **Binário não buildado**: `bin/anibr-menu` é ignorado no git; clone novo precisa de `./install.sh` ou `./build.sh`, senão o wrapper usa o protótipo.
 6. **Marcas fora de ordem**: emitir na ordem de clique produz range invertido no `sed`; a implementação ordena pela lista original.
 
 ## Arquivos Relacionados
 
 - `internal/menu/protocol.go` — [[Contrato do Menu]]
 - `internal/ui/model.go` — [[Modulo UI Prototipo]]
-- `bin/ani` — [[Mapa de Arquivos]]
+- `bin/anibr` — [[Mapa de Arquivos]]
 - `tests/e2e.py` — [[Plano de Testes]]
 - `docs/05-Decisoes/ADR-003 TUI em Go com UI no tty.md` — [[ADR-003 TUI em Go com UI no tty]]

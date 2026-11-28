@@ -7,7 +7,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/joaoh/ani-cli-ui/internal/menu"
+	"github.com/yourname/anibr/internal/menu"
 )
 
 // Model é o estado da TUI. Ele nunca escreve no stdout: a seleção é

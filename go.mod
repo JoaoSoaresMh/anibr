@@ -1,4 +1,4 @@
-module github.com/joaoh/ani-cli-ui
+module github.com/yourname/anibr
 
 go 1.24.0
 

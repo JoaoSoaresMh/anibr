@@ -18,7 +18,7 @@ Implementar a TUI em **Go + Bubble Tea**, com a seguinte divisão:
 - interface lida e desenhada no **`/dev/tty`** aberto em `O_RDWR`;
 - **stdout** intocado até o fim, recebendo apenas a seleção crua.
 
-O protótipo fzf (`src/ani-menu.sh`) permanece como fallback e oráculo de paridade. O binário é gerado por `build.sh` e ignorado no git; `install.sh` o compila e aponta o symlink.
+O protótipo fzf (`src/anibr-menu.sh`) permanece como fallback e oráculo de paridade. O binário é gerado por `build.sh` e ignorado no git; `install.sh` o compila e aponta o symlink.
 
 ## Consequências
 
@@ -43,6 +43,6 @@ O protótipo fzf (`src/ani-menu.sh`) permanece como fallback e oráculo de parid
 
 ## Arquivos Relacionados
 
-- `cmd/ani-menu/main.go` — [[Modulo UI TUI]]
+- `cmd/anibr-menu/main.go` — [[Modulo UI TUI]]
 - `internal/menu/protocol.go` — [[Contrato do Menu]]
 - `docs/04-Mudancas/Plano de Implementacao.md` — [[Plano de Implementacao]]

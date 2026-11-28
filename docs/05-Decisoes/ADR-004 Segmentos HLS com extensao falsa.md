@@ -16,7 +16,7 @@ O episódio abria o mpv, mas a tela ficava preta e sem áudio. O diagnóstico:
 
 ## Decisão
 
-Criar `src/ani-mpv`, um wrapper que executa `mpv --demuxer-lavf-o=extension_picky=0 "$@"`, e exportá-lo em `bin/ani` como `ANI_CLI_PLAYER` quando o usuário não escolheu outro player.
+Criar `src/anibr-mpv`, um wrapper que executa `mpv --demuxer-lavf-o=extension_picky=0 "$@"`, e exportá-lo em `bin/anibr` como `ANI_CLI_PLAYER` quando o usuário não escolheu outro player.
 
 O nome contém `mpv` de propósito: o ani-cli seleciona o ramo do player por `*mpv*` e é esse ramo que repassa `--referrer`, `Origin`, legenda e título.
 
@@ -50,7 +50,7 @@ O nome contém `mpv` de propósito: o ani-cli seleciona o ramo do player por `*m
 
 ## Arquivos Relacionados
 
-- `src/ani-mpv` — [[Modulo Player Wrapper]]
-- `bin/ani` — [[Mapa de Arquivos]]
+- `src/anibr-mpv` — [[Modulo Player Wrapper]]
+- `bin/anibr` — [[Mapa de Arquivos]]
 - `/usr/bin/ani-cli` linhas 379–380 e 394–443 — [[Modulo Reproducao e Download]]
 - `tests/player.sh` — [[Plano de Testes]]

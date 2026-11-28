@@ -2,16 +2,16 @@
 
 ## O que é
 
-O protótipo da Fase 1A: `src/ani-menu.sh`, um menu fzf tematizado que cumpre o contrato `ANI_CLI_MENU`, mais o wrapper `bin/ani` e o instalador de symlinks.
+O protótipo da Fase 1A: `src/anibr-menu.sh`, um menu fzf tematizado que cumpre o contrato `ANI_CLI_MENU`, mais o wrapper `bin/anibr` e o instalador de symlinks.
 
 ## Para que serve
 
-Serviu para entregar a UI com risco baixo antes da TUI. Hoje é o **fallback** do `install.sh` (quando Go não está disponível) e o oráculo de paridade: `tests/contract.sh` roda a mesma suíte contra ele e contra `bin/ani-menu`; os dois precisam passar. A TUI em Go é a implementação principal — ver [[Modulo UI TUI]].
+Serviu para entregar a UI com risco baixo antes da TUI. Hoje é o **fallback** do `install.sh` (quando Go não está disponível) e o oráculo de paridade: `tests/contract.sh` roda a mesma suíte contra ele e contra `bin/anibr-menu`; os dois precisam passar. A TUI em Go é a implementação principal — ver [[Modulo UI TUI]].
 
 ## Onde está
 
-- `src/ani-menu.sh` — menu (contrato + tema + modo texto)
-- `bin/ani` — wrapper; prefere `bin/ani-menu` e cai para este script
+- `src/anibr-menu.sh` — menu (contrato + tema + modo texto)
+- `bin/anibr` — wrapper; prefere `bin/anibr-menu` e cai para este script
 - `install.sh` — build da TUI + symlinks em `~/.local/bin`
 - `tests/contract.sh`, `tests/smoke.sh`, `tests/bin/menu-stub`, `tests/bin/mpv`
 
@@ -63,13 +63,13 @@ O prompt decide o comportamento:
 
 ### 4. Modo texto
 
-Com stdin vazio, imprime o prompt em stderr e lê de `ANI_MENU_TEXT_SOURCE` (teste), `/dev/tty` (uso real) ou stdin (fallback). Imprime a query no stdout.
+Com stdin vazio, imprime o prompt em stderr e lê de `ANIBR_MENU_TEXT_SOURCE` (teste), `/dev/tty` (uso real) ou stdin (fallback). Imprime a query no stdout.
 
 ### 5. Costuras de teste
 
-- `ANI_MENU_TEXT_SOURCE=<arquivo>`: substitui o terminal na leitura da query.
+- `ANIBR_MENU_TEXT_SOURCE=<arquivo>`: substitui o terminal na leitura da query.
 - Flags extras repassadas ao fzf: os testes usam `--filter` para seleção determinística.
-- `tests/bin/menu-stub` e `tests/bin/mpv`: isolam o fluxo do ani-cli, com logs em `ANI_SMOKE_*_LOG`.
+- `tests/bin/menu-stub` e `tests/bin/mpv`: isolam o fluxo do ani-cli, com logs em `ANIBR_SMOKE_*_LOG`.
 
 ## O que pode quebrar se for alterado
 
@@ -81,8 +81,8 @@ Com stdin vazio, imprime o prompt em stderr e lê de `ANI_MENU_TEXT_SOURCE` (tes
 
 ## Arquivos Relacionados
 
-- `src/ani-menu.sh` — [[Modulo UI Prototipo]]
-- `bin/ani` — [[Mapa de Arquivos]]
+- `src/anibr-menu.sh` — [[Modulo UI Prototipo]]
+- `bin/anibr` — [[Mapa de Arquivos]]
 - `tests/contract.sh` — [[Plano de Testes]]
 - `docs/06-Testes/Contrato do Menu.md` — [[Contrato do Menu]]
 - `docs/02-Modulos/Modulo UI TUI.md` — [[Modulo UI TUI]]

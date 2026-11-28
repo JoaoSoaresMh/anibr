@@ -14,7 +14,7 @@ esperar() {
 
 printf 'Busca por gênero\n'
 
-generos=$("$root/src/ani-genres" list)
+generos=$("$root/src/anibr-genres" list)
 esperar 'lista tem 18 gêneros' '18' "$(printf '%s\n' "$generos" | wc -l)"
 if printf '%s\n' "$generos" | grep -Fxq 'Slice of Life'; then
     ok 'gênero com espaço preservado'
@@ -22,14 +22,14 @@ else
     fail 'gênero com espaço preservado' 'Slice of Life' "$generos"
 fi
 
-saida=$(ANI_GENRES_SOURCE="$fix/genres.html" "$root/src/ani-genres" search Action)
+saida=$(ANIBR_GENRES_SOURCE="$fix/genres.html" "$root/src/anibr-genres" search Action)
 esperado=$'111:showA:11\tEnglish A\n222:showB:22\tRomaji B'
 esperar 'parser: inglês e fallback romaji' "$esperado" "$saida"
 
-saida=$(ANI_GENRES_SOURCE="$fix/genres.html" "$root/src/ani-genres" search 'slice of life' 2>/dev/null || true)
+saida=$(ANIBR_GENRES_SOURCE="$fix/genres.html" "$root/src/anibr-genres" search 'slice of life' 2>/dev/null || true)
 esperar 'normalização case-insensitive' "$esperado" "$saida"
 
-if ANI_GENRES_SOURCE="$fix/genres.html" "$root/src/ani-genres" search Foo >/dev/null 2>&1; then
+if ANIBR_GENRES_SOURCE="$fix/genres.html" "$root/src/anibr-genres" search Foo >/dev/null 2>&1; then
     fail 'gênero inválido falha' 'código != 0' 'código 0'
 else
     ok 'gênero inválido falha'
@@ -43,11 +43,11 @@ trap 'rm -f "$log" "$mlog"' EXIT
 run_ani() {
     : >"$log"
     : >"$mlog"
-    ANI_STUB_LOG="$log" ANI_SMOKE_MENU_LOG="$mlog" \
-        ANI_CLI_BIN="$root/tests/bin/ani-cli-stub" \
+    ANIBR_STUB_LOG="$log" ANIBR_SMOKE_MENU_LOG="$mlog" \
+        ANIBR_ANI_CLI="$root/tests/bin/ani-cli-stub" \
         ANI_CLI_MENU="$root/tests/bin/menu-stub" \
-        ANI_GENRES_SOURCE="$fix/genres.html" \
-        "$root/bin/ani" "$@"
+        ANIBR_GENRES_SOURCE="$fix/genres.html" \
+        "$root/bin/anibr" "$@"
 }
 
 run_ani --genre Action -e 1
@@ -64,8 +64,8 @@ fi
 
 # Regressão: sem --genre, os argumentos precisam chegar intactos.
 : >"$log"
-ANI_STUB_LOG="$log" ANI_CLI_BIN="$root/tests/bin/ani-cli-stub" \
-    "$root/bin/ani" naruto -e 1 >/dev/null
+ANIBR_STUB_LOG="$log" ANIBR_ANI_CLI="$root/tests/bin/ani-cli-stub" \
+    "$root/bin/anibr" naruto -e 1 >/dev/null
 if grep -qx 'args=naruto -e 1' "$log"; then
     ok 'modo título repassa os argumentos'
 else
@@ -87,9 +87,9 @@ else
 fi
 
 : >"$log"
-if ANI_STUB_LOG="$log" ANI_CLI_BIN="$root/tests/bin/ani-cli-stub" \
-    ANI_CLI_MENU="$root/tests/bin/menu-none" ANI_GENRES_SOURCE="$fix/genres.html" \
-    "$root/bin/ani" --genre Action >/dev/null 2>&1; then
+if ANIBR_STUB_LOG="$log" ANIBR_ANI_CLI="$root/tests/bin/ani-cli-stub" \
+    ANI_CLI_MENU="$root/tests/bin/menu-none" ANIBR_GENRES_SOURCE="$fix/genres.html" \
+    "$root/bin/anibr" --genre Action >/dev/null 2>&1; then
     fail 'cancelar não chama o ani-cli' 'código != 0' 'código 0'
 else
     if [ ! -s "$log" ]; then
@@ -99,9 +99,9 @@ else
     fi
 fi
 
-if ANI_STUB_LOG="$log" ANI_CLI_BIN="$root/tests/bin/ani-cli-stub" \
-    ANI_CLI_MENU="$root/tests/bin/menu-stub" ANI_GENRES_SOURCE="$fix/genres.html" \
-    "$root/bin/ani" --genre Action -S 2 >/dev/null 2>&1; then
+if ANIBR_STUB_LOG="$log" ANIBR_ANI_CLI="$root/tests/bin/ani-cli-stub" \
+    ANI_CLI_MENU="$root/tests/bin/menu-stub" ANIBR_GENRES_SOURCE="$fix/genres.html" \
+    "$root/bin/anibr" --genre Action -S 2 >/dev/null 2>&1; then
     fail 'conflito com -S falha' 'código 2' 'código 0'
 else
     ok 'conflito com -S falha'

@@ -10,8 +10,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/joaoh/ani-cli-ui/internal/miruro"
-	"github.com/joaoh/ani-cli-ui/internal/store"
+	"github.com/yourname/anibr/internal/miruro"
+	"github.com/yourname/anibr/internal/store"
 )
 
 func homeFixture() HomeModel {
@@ -149,7 +149,7 @@ func TestHandoffArgs(t *testing.T) {
 func TestHomeView(t *testing.T) {
 	m := homeFixture()
 	view := m.View()
-	for _, want := range []string{"ANI CLI", "Continuar", "Populares", "Novos", "Gêneros", "Alpha", "PT-BR"} {
+	for _, want := range []string{"AniBr", "Continuar", "Populares", "Novos", "Gêneros", "Alpha", "PT-BR"} {
 		if !strings.Contains(view, want) {
 			t.Errorf("view não contém %q", want)
 		}
@@ -209,7 +209,7 @@ func TestHomeNarrowView(t *testing.T) {
 	m := homeFixture()
 	m.width, m.height = 40, 20
 	view := m.View()
-	if !strings.Contains(view, "ANI CLI") || !strings.Contains(view, "Alpha") {
+	if !strings.Contains(view, "AniBr") || !strings.Contains(view, "Alpha") {
 		t.Error("view estreita não renderizou")
 	}
 }

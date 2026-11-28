@@ -2,7 +2,7 @@
 
 ## O que é
 
-`src/ani-mpv`: um wrapper mínimo do mpv que injeta `--demuxer-lavf-o=extension_picky=0` e repassa todos os argumentos montados pelo ani-cli.
+`src/anibr-mpv`: um wrapper mínimo do mpv que injeta `--demuxer-lavf-o=extension_picky=0` e repassa todos os argumentos montados pelo ani-cli.
 
 ## Para que serve
 
@@ -10,8 +10,8 @@ Fazer o mpv reproduzir os segmentos HLS do Miruro, que chegam com extensões fal
 
 ## Onde está
 
-- `src/ani-mpv` — wrapper
-- `bin/ani` — exporta `ANI_CLI_PLAYER` quando o usuário não definiu
+- `src/anibr-mpv` — wrapper
+- `bin/anibr` — exporta `ANI_CLI_PLAYER` quando o usuário não definiu
 - `tests/player.sh` — teste do wrapper e da exportação
 - `docs/05-Decisoes/ADR-004 Segmentos HLS com extensao falsa.md` — decisão
 
@@ -33,7 +33,7 @@ Fazer o mpv reproduzir os segmentos HLS do Miruro, que chegam com extensões fal
 
 ### 1. Ativação
 
-`bin/ani` só exporta `ANI_CLI_PLAYER="$root/src/ani-mpv"` quando **as duas** condições valem: `ANI_CLI_PLAYER` está vazio e `mpv` existe no PATH. Assim o usuário mantém o direito de escolher VLC/outro player.
+`bin/anibr` só exporta `ANI_CLI_PLAYER="$root/src/anibr-mpv"` quando **as duas** condições valem: `ANI_CLI_PLAYER` está vazio e `mpv` existe no PATH. Assim o usuário mantém o direito de escolher VLC/outro player.
 
 ### 2. Seleção do ramo pelo nome
 
@@ -63,11 +63,11 @@ Com `-d`, o ani-cli define `player_function=download` e ignora `ANI_CLI_PLAYER`.
 2. **Usar `ANI_CLI_PLAYER_FLAGS`**: a variável também chega ao ffmpeg no `-d` e quebra o download.
 3. **Remover a flag**: volta o erro de extensão e o vídeo não abre.
 4. **Definir `ANI_CLI_PLAYER`**: o wrapper é ignorado e o problema volta para aquele player (comportamento esperado).
-5. **Mp4 sem `mpv` instalado**: `bin/ani` não exporta nada; o ani-cli escolhe outro player ou falha como antes.
+5. **Mp4 sem `mpv` instalado**: `bin/anibr` não exporta nada; o ani-cli escolhe outro player ou falha como antes.
 
 ## Arquivos Relacionados
 
-- `src/ani-mpv` — [[Modulo Player Wrapper]]
-- `bin/ani` — [[Mapa de Arquivos]]
+- `src/anibr-mpv` — [[Modulo Player Wrapper]]
+- `bin/anibr` — [[Mapa de Arquivos]]
 - `tests/player.sh` — [[Plano de Testes]]
 - `docs/05-Decisoes/ADR-004 Segmentos HLS com extensao falsa.md` — [[ADR-004 Segmentos HLS com extensao falsa]]

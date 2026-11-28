@@ -1,4 +1,4 @@
-// Package miruro expõe a busca do Miruro usada pela home da ANI CLI.
+// Package miruro expõe a busca do Miruro usada pela home da AniBr.
 // A reprodução continua no ani-cli; aqui só há descoberta.
 package miruro
 

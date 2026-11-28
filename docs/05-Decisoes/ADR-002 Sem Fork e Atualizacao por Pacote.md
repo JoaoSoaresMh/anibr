@@ -18,7 +18,7 @@ Manter `/usr/bin/ani-cli` gerenciado pelo pacote e versionar apenas a camada de 
 
 - Correções de Cloudflare, Miruro e bugs vêm do upstream sem trabalho.
 - Nenhum conflito de pacote; `ani-cli -U` continua proibido e desnecessário.
-- Repositório pequeno: docs, `src/ani-menu`, wrapper e testes.
+- Repositório pequeno: docs, `src/anibr-menu`, wrapper e testes.
 
 ### Negativas
 

@@ -2,5 +2,10 @@
 *.tmp
 *.log
 .DS_Store
-/bin/ani-menu
-/bin/ani-home
+/bin/anibr-menu
+/bin/anibr-home
+.idea/
+.vscode/
+*.test
+coverage.out
+/dist/
