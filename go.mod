@@ -1,4 +1,4 @@
-module github.com/yourname/anibr
+module github.com/JoaoSoaresMh/anibr
 
 go 1.24.0
 

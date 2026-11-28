@@ -3,7 +3,7 @@ package ui
 import (
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/yourname/anibr/internal/store"
+	"github.com/JoaoSoaresMh/anibr/internal/store"
 )
 
 type homeRegionKind int

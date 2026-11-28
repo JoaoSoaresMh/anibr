@@ -13,9 +13,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/yourname/anibr/internal/anilist"
-	"github.com/yourname/anibr/internal/miruro"
-	"github.com/yourname/anibr/internal/store"
+	"github.com/JoaoSoaresMh/anibr/internal/anilist"
+	"github.com/JoaoSoaresMh/anibr/internal/miruro"
+	"github.com/JoaoSoaresMh/anibr/internal/store"
 )
 
 // HomeTab é a seção ativa da home.

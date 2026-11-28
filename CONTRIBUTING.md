@@ -13,13 +13,13 @@ Tell me what you ran, what you expected, and what happened. For UI bugs, a scree
 You need Go 1.24 or newer, `ani-cli`, `mpv`, and `curl-impersonate`.
 
 ```bash
-git clone <repository-url> anibr
+git clone https://github.com/JoaoSoaresMh/anibr.git
 cd anibr
 ./build.sh
 ./tests/contract.sh
 ```
 
-The module path in `go.mod` is a placeholder until the repository gets its final GitHub URL. Change `github.com/yourname/anibr` in `go.mod` and the imports if you fork it.
+The module path is `github.com/JoaoSoaresMh/anibr`. If you fork the repository, update it in `go.mod` and the imports.
 
 ## Tests
 

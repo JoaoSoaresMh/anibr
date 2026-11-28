@@ -8,8 +8,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/yourname/anibr/internal/menu"
-	"github.com/yourname/anibr/internal/ui"
+	"github.com/JoaoSoaresMh/anibr/internal/menu"
+	"github.com/JoaoSoaresMh/anibr/internal/ui"
 )
 
 func main() {

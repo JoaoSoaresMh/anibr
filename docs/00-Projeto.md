@@ -81,7 +81,7 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 - `LICENSE`: GPL-3.0.
 - `NOTICE`: crédito ao ani-cli pelo parsing adaptado.
 
-O módulo Go usa `github.com/yourname/anibr` como placeholder até o repositório ganhar o usuário e a URL finais.
+O módulo Go usa `github.com/JoaoSoaresMh/anibr`.
 
 ## Regras de trabalho
 

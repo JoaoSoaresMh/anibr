@@ -6,7 +6,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/yourname/anibr/internal/miruro"
+	"github.com/JoaoSoaresMh/anibr/internal/miruro"
 )
 
 func detailFixture() DetailModel {

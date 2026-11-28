@@ -6,7 +6,7 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/yourname/anibr/internal/miruro"
+	"github.com/JoaoSoaresMh/anibr/internal/miruro"
 )
 
 type detailRegionKind int

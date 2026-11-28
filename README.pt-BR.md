@@ -31,7 +31,7 @@ O AniBr chama o `ani-cli` instalado pelo `ANI_CLI_MENU`. Ele não altera o `/usr
 ## Instalar
 
 ```bash
-git clone <repository-url> anibr
+git clone https://github.com/JoaoSoaresMh/anibr.git
 cd anibr
 ./install.sh
 ```

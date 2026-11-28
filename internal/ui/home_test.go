@@ -10,8 +10,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/yourname/anibr/internal/miruro"
-	"github.com/yourname/anibr/internal/store"
+	"github.com/JoaoSoaresMh/anibr/internal/miruro"
+	"github.com/JoaoSoaresMh/anibr/internal/store"
 )
 
 func homeFixture() HomeModel {
