@@ -90,7 +90,7 @@ Aceite: nenhuma flag do ani-cli é engolida; o menu pós-play continua funcionan
 
 Só entra se as respostas exigirem capa/sinopse/IDs no menu.
 
-- [ ] Avaliar issue upstream para `--json` (preferencial).
+- [ ] Avaliar issue upstream para `--json` e melhorar a mensagem de `ep_list` vazio (hoje "Invalid episode selection").
 - [ ] Se não houver, fork mínimo + `packaging/PKGBUILD`.
 - [ ] Rebase documentado: `git fetch upstream && git rebase upstream/master`.
 

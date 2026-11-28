@@ -97,3 +97,5 @@ wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.3
 ```
 
 **O menu pós-episódio demora a aparecer.** É esperado: com menu externo, o ani-cli faz `wait` no player antes de reabrir o menu.
+
+**`Invalid episode selection`.** A entrada escolhida existe na busca, mas não tem episódios no Miruro (temporada ainda não lançada). Ex.: “Frieren 3rd Season” e “Mahou Part 3”. Escolha “Frieren: Beyond Journey’s End” ou outra entrada com episódios. É uma limitação do upstream, não da UI.

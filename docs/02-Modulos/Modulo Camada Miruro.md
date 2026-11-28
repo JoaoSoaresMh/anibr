@@ -54,6 +54,8 @@ O ID tem três partes: `anilist_id:provider_show_id:mal_id`. O histórico guarda
 
 GET `miruro_base/watch/<show_id>/x?ep=1` e extrai todos os `number:`/`.number=`, ordenados numericamente. Saída: `1`, `2`, `3`…
 
+Algumas entradas existem na busca mas não têm episódio nenhum no watch page (temporadas ainda não lançadas). Nesse caso a saída é vazia — ex.: `Sousou no Frieren 3rd Season` em 28/11/2026. O ani-cli trata isso como seleção inválida, não como "sem episódios".
+
 ### 4. Playlist (`miruro_m3u8`, 198–209)
 
 Recebe o texto da playlist e a URL base, resolve URLs relativas, escolhe a faixa de áudio (`TYPE=AUDIO`, preferindo `DEFAULT=YES`) e monta `links` no formato `1080p >https://...`, ordenado por resolução.
@@ -75,6 +77,7 @@ GET `watch/<show_id>/x?ep=<n>`, localiza `tracks:[...]`, filtra `ssub sub` ou `d
 3. **Regex do `items:[`**: qualquer mudança no HTML/JS do Miruro faz `miruro_search` retornar vazio e o script morrer em "No results found!".
 4. **Separação por `|`**: adicionar um campo novo em `links` sem atualizar `select_quality` desalinha `refr`, `origin`, `hls`, `audio_link` e `sub_link`.
 5. **`--max-time 10`**: redes lentas ou Cloudflare lento abortam a requisição antes da resposta; sintoma é "Connection error ... curl exit 28".
+6. **Entrada sem episódios**: `miruro_episodes` vazio faz o `nth` devolver 1 e o script morrer em "Invalid episode selection" — mensagem enganosa, o anime não tem episódios no Miruro. Ex.: Frieren 3rd Season e Mahou Part 3.
 
 ## Arquivos Relacionados
 

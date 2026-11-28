@@ -11,6 +11,7 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 - Fase 1A **concluída**: `src/ani-menu.sh` (fzf + Ayaka), wrapper, symlinks, contrato offline e smoke test. Ver [[Modulo UI Prototipo]].
 - Fase 1B **concluída**: TUI em Go/Bubble Tea (`bin/ani-menu`) com lista + detalhes, busca incremental, marcas e ajuda; `~/.local/bin/ani-menu` aponta para o binário. Ver [[Modulo UI TUI]].
 - Correção 1C **concluída**: o Miruro entrega segmentos HLS com extensão falsa e o mpv não abria (tela preta). `src/ani-mpv` injeta `extension_picky=0`; `bin/ani` o exporta como player. Ver [[Modulo Player Wrapper]].
+- Limitação upstream: temporadas sem episódios no Miruro (ex.: Frieren 3rd Season) morrem com `Invalid episode selection`; escolher outra entrada. Ver [[Modulo Camada Miruro]].
 - Ambiente: o sink padrão do PipeWire estava mudo/0% e foi desmutado a 30% em 28/11/2026 (não é código).
 - Testes: `go test ./...`, contrato nas duas implementações, smoke com player falso, `tests/player.sh` e e2e por pty — todos verdes em 28/11/2026.
 - Go 1.27.1 instalado; módulo declara `go 1.24.0`.

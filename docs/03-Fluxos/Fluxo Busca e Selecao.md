@@ -71,6 +71,7 @@ sequenceDiagram
 3. **Índice fora da lista**: `-S` maior que o número de resultados produz `Invalid anime selection` (linha 656).
 4. **Falha de rede no meio**: erro em `miruro_episodes` encerra com `exit 1` sem voltar ao menu de animes.
 5. **Título com TAB**: um título contendo TAB quebra o `cut -f` de `nth` e a seleção devolve o anime errado.
+6. **Entrada sem episódios**: `miruro_episodes` vazio → `nth` devolve 1 → `Invalid episode selection`. A entrada existe na busca, mas a temporada não tem episódios no Miruro; escolher outra resolve.
 
 ## Arquivos Relacionados
 
