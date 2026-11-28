@@ -1,185 +1,180 @@
-# ani-cli-ui
+# AniBr
 
-Interface própria para o [ani-cli](https://github.com/pystardust/ani-cli) 5.2, em Go + [Bubble Tea](https://github.com/charmbracelet/bubbletea), instalada **por cima** do pacote do sistema. O `/usr/bin/ani-cli` não é editado: a UI pluga no contrato `ANI_CLI_MENU` e continua funcionando depois de `paru -Syu`.
+**English** | [Português](README.pt-BR.md)
 
-- Home **ANI CLI** (`ani` sem argumentos) com busca, gênero, ordenação, Continuar/Populares/Novos e mouse
-- Detalhe com episódios, áudio/legenda e player no app
-- Lista de animes + painel de detalhes
-- Busca incremental no topo
-- Paleta Ayaka (a mesma do kitty)
-- Teclas híbridas (setas + vim) e ajuda com `?`
-- Seleção de episódios por intervalo (`⇥` marca, `⏎` confirma)
-- Busca por gênero (`ani --genre`) sem fork
-- mpv padrão e as 6 ações de pós-episódio
+AniBr is a terminal UI for [ani-cli](https://github.com/pystardust/ani-cli). It adds a home screen for search, current-season anime, and history, then a detail screen where you choose the episode, audio language, and subtitles. ani-cli still fetches Miruro and starts the player.
 
-## Requisitos
+The command is `anibr`.
 
-- Arch Linux com `ani-cli`, `mpv` e `curl-impersonate`
-- Go 1.24+ para compilar (o binário não é versionado)
+## What it does
 
-`fzf` só é necessário para o protótipo de fallback.
+- Home with four tabs: Continue, Popular, New, and Genres.
+- Search by title and filter by genre.
+- Sort the loaded list by popularity, title, score, or year.
+- New tab with the current season, newest release first.
+- Detail screen with episodes, audio languages, subtitles, and Play.
+- Keyboard and mouse.
+- PT-BR audio when the source has it. PT-BR subtitles when they exist.
+- Fallback to ani-cli with `f` when a title cannot be resolved.
 
-## Instalar
+AniBr calls the installed `ani-cli` through `ANI_CLI_MENU`. It does not modify `/usr/bin/ani-cli`, so `paru -Syu` does not wipe the UI.
 
-```bash
-cd ~/Projetos/ani-cli-ui
-./install.sh          # compila bin/ani-menu e bin/ani-home, cria os symlinks
-```
+## Requirements
 
-Garanta que `~/.local/bin` está no `PATH` (o fish já adiciona). Confira:
+- Linux. I test on Arch Linux with kitty and fish.
+- [ani-cli](https://github.com/pystardust/ani-cli) 5.2.
+- `mpv`.
+- `curl-impersonate`. The Miruro pages block plain curl.
+- Go 1.24 or newer to build. The repository does not ship binaries.
+- `fzf` only for the prototype menu and the shell contract tests.
 
-```bash
-command -v ani ani-menu
-ani -V               # 5.2.0
-```
-
-Sem Go, o instalador usa `src/ani-menu.sh` (fzf tematizado).
-
-## Usar
+## Install
 
 ```bash
-ani                  # abre a home ANI CLI
-ani "naruto"         # busca e abre a UI direto
-ani -c               # continuar de onde parou
-ani -e 5-8 "naruto"  # intervalo de episódios
-ani -d "naruto"      # baixar em vez de tocar
-ani --genre          # escolher um gênero na TUI
-ani --genre Sci-Fi   # ir direto aos animes do gênero
-ani --dub "naruto"   # pedir a trilha dublada
+git clone <repository-url> anibr
+cd anibr
+./install.sh
 ```
 
-`ani` sem argumentos abre a home; com argumentos, o comportamento direto é preservado. `ani-cli` direto continua usando o fzf padrão.
+`install.sh` builds `bin/anibr-menu` and `bin/anibr-home`, then links `anibr` and `anibr-menu` into `~/.local/bin`. Keep that directory on your `PATH`. The installer removes old `ani` and `ani-menu` symlinks when they point to this repository.
 
-> `-S N` escolhe o N-ésimo resultado do anime **sem abrir o menu de animes**. É útil para scripts e para o smoke test.
+Without Go, the installer falls back to `src/anibr-menu.sh`, the fzf prototype.
 
-## Home ANI CLI
-
-`ani` sem argumentos abre a home:
-
-- **Continuar**: últimos animes do `ani-hsts`; `⏎` retoma no episódio.
-- **Populares**: 24 resultados do Miruro, com nota/ano/episódios no detalhe.
-- **Novos**: animes da temporada atual, do lançamento mais recente ao mais antigo (datas do AniList).
-- **Gêneros**: os 18 gêneros do AniList; escolher um filtra os resultados.
-- **Busca**: `/` foca o campo; digitar busca com debounce.
-- **Filtros**: gênero, ordenação (Populares/Título/Nota/Ano) e idioma (PT-BR/English).
-- **Mouse**: clique seleciona; clique na linha já selecionada abre; roda do mouse rola.
-
-`↑↓/jk` mover · `/` buscar · `Tab`/`1 2 3 4` abas · `o` ordenar · `l` idioma · `⏎` abrir · `r` recarregar · `?` ajuda · `q` sair.
-
-## Novos
-
-A aba **Novos** usa a temporada atual (calculada pelo mês) no filtro do Miruro e as datas de início do AniList para ordenar do lançamento mais recente para o mais antigo. Só entram os já lançados; futuros ficam de fora. Limite: os 24 itens da página do Miruro. Se o AniList falhar, a ordem cai para popularidade e o rodapé avisa.
-
-Um lançamento recém-adicionado pode ainda não ter fontes no Miruro; o detalhe mostra o aviso e `f` tenta o ani-cli. Escolha outro título se acontecer.
-
-## Detalhe e reprodução
-
-Ao abrir um anime, a tela de detalhe mostra:
-
-- **Episódios** à esquerda (1, 2, 3…).
-- **Áudio** disponível (Japonês original, Português, English, …).
-- **Legenda** disponível (PT-BR, English, … ou Desligada).
-- **⏎ tocar** com o player do app.
-
-Teclado: `↑↓/jk` episódio, `a` áudio, `s` legenda, `⏎` tocar, `f` abrir no ani-cli, `esc` voltar. Mouse: clique no episódio/opção; clique de novo no episódio selecionado para tocar.
-
-O padrão é **PT-BR se a fonte oferecer**, senão japonês original com legenda PT; legenda cai para inglês. A lista mostra apenas o que o provedor anuncia — não há garantia de dublagem PT em toda série.
-
-## Buscar por gênero
-
-O Miruro aceita filtro por gênero; o ani-cli não. O wrapper preenche essa lacuna:
+## Use
 
 ```bash
-ani --genre                    # seletor com os 18 gêneros do AniList
-ani --genre "Slice of Life"    # vai direto aos resultados
-ani -g Fantasy -e 1            # flags normais continuam valendo
+anibr                       # home
+anibr "frieren"             # direct title search
+anibr --genre               # pick a genre in the UI
+anibr --genre "Slice of Life"
+anibr -c                    # continue from ani-cli history
+anibr -e 5-8 "frieren"      # episode range
+anibr -d "frieren"          # download instead of playing
 ```
 
-Limitações: só a primeira página (24 títulos), o encadeamento usa o **título exibido** (inglês/romaji) e títulos duplicados podem resolver para outra entrada. `--genre` não combina com `-S` nem `-c`. Detalhes em [`docs/02-Modulos/Modulo Generos.md`](docs/02-Modulos/Modulo%20Generos.md).
+`anibr` with no arguments opens the UI. With arguments, it passes them to ani-cli. The direct `--dub` flag keeps ani-cli's behavior; use the detail screen for language selection.
 
-## Dublagem e idiomas
+## Home keys
 
-O app lê o master HLS de cada provedor para descobrir os idiomas de áudio e os arrays de legenda do watch page. Na prática:
-
-- **Frieren**: áudio PT/EN/ES/FR/DE/IT/JA etc. e legenda PT (Brasil, Crunchyroll, ASS) — validado com mpv real.
-- **JJK/Naruto**: áudio japonês/inglês (JJK também alemão); **sem áudio PT** encontrado. Legendas PT existem.
-- Legendas são baixadas com o referer do `ssub` e salvas num temp com extensão detectada pelo conteúdo (ASS/VTT/SRT).
-
-O `--dub` direto no ani-cli continua sem escolher idioma; a seleção de verdade está no detalhe do app. A preferência fica em `~/.config/ani-cli-ui/config.json`.
-
-## Atalhos dos menus
-
-| Tecla | Ação |
+| Key | Action |
 |---|---|
-| digitar | filtra a lista (busca incremental) |
-| `↑` `↓` / `ctrl+p` `ctrl+n` | mover |
-| `j` `k` | mover no modo navegação |
-| `⏎` | selecionar |
-| `⇥` (busca) / `espaço` (navegação) | marcar episódio |
-| `esc` | limpar busca; com a busca vazia, entra em navegação |
-| `/` ou `i` | voltar ao campo de busca |
-| `?` | ajuda |
-| `q` / `esc` | sair |
-| `ctrl+c` | cancelar |
+| `/` or `i` | focus the search field |
+| `↑` `↓` or `j` `k` | move |
+| `Tab`, `Shift+Tab`, `1` `2` `3` `4` | switch tabs |
+| `o` | cycle sort order (fixed on New) |
+| `l` | toggle the language preference |
+| `Enter` | open the selected title |
+| `r` | reload |
+| `?` | help |
+| `q` or `Esc` | quit |
 
-## Desenvolvimento
+Mouse: click selects, clicking the selected row opens it, and the wheel scrolls.
+
+## Detail keys
+
+| Key | Action |
+|---|---|
+| `↑` `↓` or `j` `k` | choose an episode |
+| `a` | cycle audio |
+| `s` | cycle subtitles |
+| `Enter` | play |
+| `f` | open the current title in ani-cli |
+| `r` | reload the watch page |
+| `Esc` | back to home |
+
+The detail screen reads audio languages from the HLS master and subtitles from the watch page. It shows what Miruro has, including the case where a recent release has no sources yet.
+
+## Language behavior
+
+Default choices:
+
+1. Audio: PT-BR when the source advertises it. Otherwise the original Japanese.
+2. Subtitles: PT-BR, then English, then off.
+
+The preference is saved in `~/.config/anibr/config.json`. The installer-era config at `~/.config/ani-cli-ui/config.json` is read once and migrated.
+
+Examples from the current Miruro catalog:
+
+- Frieren has Portuguese, English, Spanish, French, German, Italian, and Japanese audio. It also has Brazilian Portuguese subtitles.
+- Jujutsu Kaisen has Japanese, English, and German audio. It has Portuguese subtitles.
+- Naruto and One Piece did not expose Portuguese audio in my checks. They do have Portuguese subtitles.
+
+The detail screen lists only tracks the source provides. It does not filter the catalog by language.
+
+## New releases
+
+The New tab calculates the current season from the date, requests that season from Miruro, then uses AniList start dates to sort the titles from newest to oldest. It hides titles that have not started yet.
+
+The Miruro page holds 24 titles. If AniList is unavailable, the tab keeps Miruro's order and shows a note in the footer. A title can appear here before Miruro has streams for it; the detail screen reports that and `f` tries ani-cli.
+
+## Known limits
+
+- 24 results per fetch. Cursor pagination is not wired into the UI yet.
+- PT-BR audio depends on the source.
+- The hand-off and fallback use the displayed title. Duplicate titles can resolve to another entry.
+- Miruro markup changes can break the parser. The detail screen offers `f` as a fallback.
+- The exact-title path can miss titles with a literal `+`.
+- The detail screen downloads subtitles to a temporary file and removes it when the player exits.
+
+## Tests
+
+```bash
+go test ./...
+go vet ./...
+./build.sh
+./tests/contract.sh
+./tests/player.sh
+./tests/genres.sh
+./tests/home_e2e.py keys
+./tests/home_e2e.py mouse
+./tests/detail_e2e.py
+```
+
+Network tests are optional and need Miruro, Cloudflare access, and an installed ani-cli:
+
+```bash
+./tests/smoke.sh naruto
+./tests/e2e.py naruto
+./tests/genre_e2e.py Sci-Fi
+```
+
+The offline tests use fixtures for search, watch pages, and HLS masters. `go test ./...` covers the Miruro parser, AniList dates, the menu contract, and the home/detail models. The pty tests exercise the real keyboard and mouse paths.
+
+On Arch, this confirms the package still owns its files:
+
+```bash
+pacman -Qkk ani-cli
+```
+
+## Project layout
 
 ```text
-cmd/ani-home/        home ANI CLI (busca/filtros/mouse) + detalhe
-cmd/ani-menu/        entrada: stdin -> itens, /dev/tty -> TUI, stdout -> seleção
-internal/menu/       protocolo ANI_CLI_MENU (argv, telas, filtro, modo texto)
-internal/miruro/     busca/watch, temporada, parser, áudio/legenda via curl-impersonate
-internal/anilist/    datas de lançamento da aba Novos
-internal/store/      histórico (ani-hsts) e configuração
-internal/ui/         TUI: menus, home, detalhe, tema e testes
-src/ani-menu.sh      protótipo fzf (fallback e oráculo de paridade)
-src/ani-mpv          wrapper do mpv (segmentos HLS com extensão falsa)
-src/ani-genres       lista de gêneros e busca no Miruro
-tests/               fixtures, contrato, player, gêneros, home, detalhe, e2e
-docs/                vault Obsidian com o mapa completo do projeto
+cmd/anibr-home/      home and detail entry point
+cmd/anibr-menu/      ANI_CLI_MENU adapter
+internal/miruro/     search, watch page, streams, subtitles
+internal/anilist/    start dates for the New tab
+internal/store/      history and configuration
+internal/ui/         Bubble Tea models, theme, menu, home, detail
+src/anibr-menu.sh    fzf prototype and contract oracle
+src/anibr-mpv        mpv wrapper with extension_picky
+src/anibr-genres     genre helper
+tests/               fixtures, contract, player, pty tests
+docs/                project notes in Portuguese
 ```
 
-```bash
-./build.sh                   # bin/ani-menu + bin/ani-home
-go test ./... && go vet ./...
-tests/contract.sh            # offline, roda nas duas implementações
-tests/player.sh              # wrapper do mpv e exportação
-tests/genres.sh              # parser, normalização e encadeamento do gênero
-tests/home_e2e.py keys       # home offline: teclado
-tests/home_e2e.py mouse      # home offline: clique
-tests/detail_e2e.py          # detalhe offline: episódios, áudio, legenda, player
-tests/genre_e2e.py Sci-Fi    # pty + rede: gênero, escolha e player
-tests/smoke.sh naruto        # rede, player falso
-tests/e2e.py naruto          # pty + rede: animes -> episódios -> player -> pós-play
-pacman -Qkk ani-cli          # confirma que o pacote segue intacto
-```
+## Credits
 
-O mapa do projeto, as decisões e os contratos estão em [`docs/00-Projeto.md`](docs/00-Projeto.md). Leia a nota do módulo antes de mexer em cada parte.
+- [ani-cli](https://github.com/pystardust/ani-cli) handles Miruro scraping, the menu contract, and playback.
+- Miruro provides the catalog.
+- AniList provides start dates for the New tab.
+- [Bubble Tea](https://github.com/charmbracelet/bubbletea) and [Lip Gloss](https://github.com/charmbracelet/lipgloss) power the UI.
 
-## Solução de problemas
+Some Miruro parsing was adapted from ani-cli. ani-cli is GPL-3.0, so AniBr is GPL-3.0.
 
-**Tela preta, sem áudio, mas o mpv abre.** O Miruro entrega os segmentos HLS com extensões falsas (`.jpg`, `.html`, `.js`…) e o FFmpeg os recusa. Use `ani`, não `ani-cli` direto: o wrapper `src/ani-mpv` aplica `--demuxer-lavf-o=extension_picky=0`. Detalhes em [`ADR-004`](docs/05-Decisoes/ADR-004%20Segmentos%20HLS%20com%20extensao%20falsa.md). Se rodar `ani-cli` direto, exporte `ANI_CLI_PLAYER=src/ani-mpv` (ou use o wrapper).
+## Contributing
 
-**Vídeo toca, mas sem áudio.** Confira o sink padrão:
+Open an issue before a large change. Run `go test ./...` and the offline scripts above. Keep `tests/contract.sh` passing. Do not edit `/usr/bin/ani-cli`; the wrapper exists so package updates do not break your install.
 
-```bash
-wpctl get-volume @DEFAULT_AUDIO_SINK@     # "MUTED" ou 0.00?
-wpctl set-mute @DEFAULT_AUDIO_SINK@ 0
-wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.3
-```
+## License
 
-**O menu pós-episódio demora a aparecer.** É esperado: com menu externo, o ani-cli faz `wait` no player antes de reabrir o menu.
-
-**`Invalid episode selection`.** A entrada escolhida existe na busca, mas não tem episódios no Miruro (temporada ainda não lançada). Ex.: “Frieren 3rd Season” e “Mahou Part 3”. Escolha “Frieren: Beyond Journey’s End” ou outra entrada com episódios. É uma limitação do upstream, não da UI.
-
-**`nenhum anime encontrado para o gênero`.** Pode ser bloqueio do Cloudflare ou falta de `curl-impersonate`. Confira `src/ani-genres` manualmente:
-
-```bash
-~/Projetos/ani-cli-ui/src/ani-genres search "Sci-Fi"
-```
-
-**`ani` sem argumentos não abre a home.** Rode `./build.sh` (ou `./install.sh`) para gerar `bin/ani-home`. Sem o binário, o wrapper cai no ani-cli antigo.
-
-**Áudio PT-BR não aparece no detalhe.** A fonte não anunciou português no master HLS. Frieren tem; JJK/Naruto não. A lista de áudio mostra só o que existe; o padrão cai para o original japonês com legenda PT.
-
-**A legenda não aparece no vídeo.** O detalhe baixa a legenda do `ssub` com o referer do provedor e salva num arquivo temporário com a extensão certa; se o provedor bloquear, o vídeo toca sem legenda.
+GPL-3.0. See [LICENSE](LICENSE).

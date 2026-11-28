@@ -1,0 +1,6 @@
+AniBr includes Miruro parsing adapted from ani-cli:
+
+  https://github.com/pystardust/ani-cli
+
+ani-cli is distributed under the GNU General Public License, version 3.
+AniBr is distributed under the same license. See LICENSE for the full text.
