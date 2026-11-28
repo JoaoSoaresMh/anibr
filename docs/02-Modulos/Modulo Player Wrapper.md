@@ -51,7 +51,11 @@ exec mpv --demuxer-lavf-o=extension_picky=0 "$@"
 
 Com `-d`, o ani-cli define `player_function=download` e ignora `ANI_CLI_PLAYER`. O download já aplica `-extension_picky 0` no próprio ffmpeg; não passamos `ANI_CLI_PLAYER_FLAGS` justamente para não injetar flag de mpv no ffmpeg.
 
-### 5. Evidência
+### 5. Celluloid opcional
+
+`src/anibr-celluloid` traduz as opções do detalhe (`--referrer`, headers, `--sub-file`, `--alang`, título) para `--mpv-*` e mantém `extension_picky=0`. Aponte `ANIBR_MPV` para ele para usar no detalhe; o fallback do ani-cli continua no `src/anibr-mpv`.
+
+### 6. Evidência
 
 - `ffprobe` com a flag lista `h264 1056x800` e `aac 2ch 48000 Hz`.
 - mpv real decodificou 120 quadros com a URL do Miruro, sem erro, e recebeu `extension_picky`, `referrer`, `Origin` e legenda.

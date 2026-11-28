@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Ponte entre as opções de mpv usadas pelo AniBr e o Celluloid.
+# O Celluloid aceita opções do mpv com o prefixo --mpv-.
+set -eu
+
+root=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
+celluloid_bin="${ANIBR_CELLULOID:-celluloid}"
+
+if ! command -v "$celluloid_bin" >/dev/null 2>&1; then
+    exec "$root/anibr-mpv" "$@"
+fi
+
+args=()
+for arg in "$@"; do
+    case "$arg" in
+        --mpv-* | --) args+=("$arg") ;;
+        --*) args+=("--mpv-${arg#--}") ;;
+        *) args+=("$arg") ;;
+    esac
+done
+
+exec "$celluloid_bin" --mpv-demuxer-lavf-o=extension_picky=0 "${args[@]}"

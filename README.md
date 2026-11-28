@@ -84,6 +84,23 @@ Mouse: click selects, clicking the selected row opens it, and the wheel scrolls.
 
 The detail screen reads audio languages from the HLS master and subtitles from the watch page. It shows what Miruro has, including the case where a recent release has no sources yet.
 
+## Players
+
+AniBr opens episodes with mpv through `src/anibr-mpv`. If you prefer Celluloid, the repository includes `src/anibr-celluloid`. It translates the mpv options used by the detail screen (`referrer`, headers, subtitle, audio language, title) to Celluloid's `--mpv-*` flags and keeps the HLS extension workaround.
+
+```bash
+export ANIBR_MPV="$PWD/src/anibr-celluloid"
+anibr
+```
+
+On fish:
+
+```fish
+set -gx ANIBR_MPV "$PWD/src/anibr-celluloid"
+```
+
+The wrapper falls back to mpv when Celluloid is not installed. Continue and the `f` fallback still use `src/anibr-mpv`.
+
 ## Language behavior
 
 Default choices:
@@ -157,6 +174,7 @@ internal/store/      history and configuration
 internal/ui/         Bubble Tea models, theme, menu, home, detail
 src/anibr-menu.sh    fzf prototype and contract oracle
 src/anibr-mpv        mpv wrapper with extension_picky
+src/anibr-celluloid  optional Celluloid bridge for the detail screen
 src/anibr-genres     genre helper
 tests/               fixtures, contract, player, pty tests
 docs/                project notes in Portuguese

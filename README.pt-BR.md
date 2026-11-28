@@ -84,6 +84,23 @@ Mouse: um clique seleciona, clicar de novo na linha selecionada abre, e a roda r
 
 A tela de detalhe lê os idiomas de áudio no master HLS e as legendas no watch page. Ela mostra o que o Miruro tem, inclusive quando um lançamento recente ainda não tem fonte.
 
+## Players
+
+O AniBr abre episódios com mpv pelo `src/anibr-mpv`. Se você prefere o Celluloid, o repositório inclui `src/anibr-celluloid`. Ele traduz as opções usadas no detalhe (`referrer`, headers, legenda, idioma do áudio, título) para as flags `--mpv-*` do Celluloid e mantém o ajuste de extensão do HLS.
+
+```bash
+export ANIBR_MPV="$PWD/src/anibr-celluloid"
+anibr
+```
+
+No fish:
+
+```fish
+set -gx ANIBR_MPV "$PWD/src/anibr-celluloid"
+```
+
+O wrapper cai para o mpv se o Celluloid não estiver instalado. Continuar e o fallback `f` seguem no `src/anibr-mpv`.
+
 ## Como o idioma é escolhido
 
 Padrões:
@@ -157,6 +174,7 @@ internal/store/      histórico e configuração
 internal/ui/         modelos Bubble Tea, tema, menu, home e detalhe
 src/anibr-menu.sh    protótipo fzf e oráculo do contrato
 src/anibr-mpv        wrapper do mpv com extension_picky
+src/anibr-celluloid  ponte opcional para o Celluloid no detalhe
 src/anibr-genres     helper de gêneros
 tests/               fixtures, contrato, player e testes por pty
 docs/                notas do projeto em português
