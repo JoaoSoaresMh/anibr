@@ -40,7 +40,7 @@ case "$(basename "$PLAYER")" in
     *) printf '  FALHA nome do wrapper contém "mpv"\n'; falhas=$((falhas + 1)) ;;
 esac
 
-traco=$(env -u ANI_CLI_PLAYER ANIBR_ANI_CLI=/bin/true bash -x "$root/bin/anibr" -V 2>&1 || true)
+traco=$(PATH="$root/tests/bin:$PATH" env -u ANI_CLI_PLAYER ANIBR_ANI_CLI=/bin/true bash -x "$root/bin/anibr" -V 2>&1 || true)
 if printf '%s' "$traco" | grep -q 'ANI_CLI_PLAYER=.*anibr-mpv'; then
     printf '  ok   bin/anibr exporta o wrapper\n'
 else

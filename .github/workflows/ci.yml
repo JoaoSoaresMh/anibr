@@ -16,7 +16,10 @@ jobs:
           go-version: "1.24"
 
       - name: Install fzf
-        run: sudo apt-get update && sudo apt-get install -y fzf
+        run: |
+          curl -fsSL https://github.com/junegunn/fzf/releases/download/v0.74.4/fzf-0.74.4-linux_amd64.tar.gz | tar -xz
+          sudo install -m 755 fzf /usr/local/bin/fzf
+          fzf --version
 
       - name: Build
         run: ./build.sh
