@@ -69,7 +69,18 @@ Asserções mínimas:
 4. Atualizar [[Contrato do Menu]] se `menu()`/`nth()` mudarem.
 5. Registrar a versão validada em [[Plano de Implementacao]].
 
-### 5. Testes que não faremos agora
+### 5. Resultado da Fase 1A (28/11/2026)
+
+```bash
+tests/contract.sh        # 9 verificações offline — OK
+tests/smoke.sh naruto    # 5 verificações com rede — OK
+ani -V                   # 5.2.0
+pacman -Qkk ani-cli      # pacote íntegro
+```
+
+Cobertura real: linha completa de anime, episódio isolado, qualidade, pós-play, título com espaços, prompt fora do stdout, modo texto, cancelamento, fontes resolvidas, player chamado com URL/título/referrer e menu pós-play aberto.
+
+### 6. Testes que não faremos agora
 
 - Reprodução real contínua (depende de CDN e mpv).
 - Download completo (banda/disco).

@@ -29,14 +29,12 @@ Sequência de fases para entregar a UI sem fork, com critérios de aceite verifi
 ---
 
 ## Como funciona
-
 ### Fase 0 — Mapeamento (concluída)
 
 - [x] Clonar upstream e confirmar paridade com o pacote (`90238a8` == 5.2.0).
 - [x] Mapear funções, variáveis, formatos de dados e fluxos.
 - [x] Criar este vault e validar com `vault_check.py`.
 - [x] Registrar as 10 respostas de [[Perguntas de Interface]].
-
 ### Fase 1 — Adapter de menu + wrapper
 
 Decisões aplicáveis: **Go + Bubble Tea**, **lista + painel de detalhes**, **Ayaka**, **confortável**, **híbrido com ajuda `?`**, **busca no topo**, **texto agora**, **mpv padrão**, **6 ações no pós-play**, **entrega incremental**.
@@ -45,15 +43,20 @@ Decisões aplicáveis: **Go + Bubble Tea**, **lista + painel de detalhes**, **Ay
 
 Entregáveis: `src/ani-menu.sh`, `bin/ani`, symlinks, fixtures, `tests/contract.sh`.
 
-- [ ] `src/ani-menu.sh`: tema Ayaka, prompt/header, preview, modo texto quando stdin vazio.
-- [ ] `bin/ani`: exporta `ANI_CLI_MENU` e `ANI_CLI_MENU_FLAGS` e chama `/usr/bin/ani-cli`.
-- [ ] Fixtures reais: busca, animes, episódios, qualidade, pós-play, stdin vazio.
-- [ ] `tests/contract.sh`: cada fixture devolve linha válida, sem decoração.
-- [ ] Teste de fumaça com player falso (sem abrir vídeo).
-- [ ] Symlinks em `~/.local/bin` e validação com `command -v`.
-- [ ] Atualizar [[Mapa de Arquivos]] e esta nota.
+- [x] `src/ani-menu.sh`: tema Ayaka, prompt/header, preview, modo texto quando stdin vazio.
+- [x] `bin/ani`: exporta `ANI_CLI_MENU` e `ANI_CLI_MENU_FLAGS` e chama `/usr/bin/ani-cli`.
+- [x] Fixtures reais: busca, animes, episódios, qualidade, pós-play, stdin vazio.
+- [x] `tests/contract.sh`: cada fixture devolve linha válida, sem decoração.
+- [x] Teste de fumaça com player falso (sem abrir vídeo).
+- [x] Symlinks em `~/.local/bin` e validação com `command -v`.
+- [x] Atualizar [[Mapa de Arquivos]] e esta nota.
 
-Aceite 1A:
+Descobertas durante a 1A:
+- `-e 1-1` é lido como range até o último episódio (o sufixo casa com `-1`); smoke usa `-e 1`.
+- Com menu não-fzf, `nohup ... >/dev/null` descarta o stdout do player; o teste usa log em arquivo.
+- fzf `--filter` é a forma determinística de testar o contrato offline.
+
+Aceite 1A (todos verificados em 28/11/2026):
 - `ani -S 1 -e 1 "naruto"` chega a "Playing episode 1" com o player falso.
 - Busca sem query abre o campo de texto.
 - Cancelar (Esc) sai sem stack trace e sem "Invalid selection".
@@ -73,7 +76,6 @@ Entregáveis: `go.mod`, `cmd/ani-menu/`, `internal/ui/`, binário `bin/ani-menu`
 - [ ] Manter `tests/contract.sh` passando (mesmas fixtures).
 
 Aceite 1B: paridade funcional com 1A, sem regressão no contrato; `go vet` limpo; binário único em `bin/ani-menu`.
-
 ### Fase 2 — Player wrapper (opcional)
 
 Entregáveis: `src/ani-player`, `~/.config/ani-cli-ui/player.conf`, `bin/ani` ajustado.
@@ -84,7 +86,6 @@ Entregáveis: `src/ani-player`, `~/.config/ani-cli-ui/player.conf`, `bin/ani` aj
 - [ ] Teste com stream real e com `--no-detach`.
 
 Aceite: nenhuma flag do ani-cli é engolida; o menu pós-play continua funcionando; sair do mpv encerra o IPC.
-
 ### Fase 3 — Dados ricos (condicional)
 
 Só entra se as respostas exigirem capa/sinopse/IDs no menu.
@@ -94,7 +95,6 @@ Só entra se as respostas exigirem capa/sinopse/IDs no menu.
 - [ ] Rebase documentado: `git fetch upstream && git rebase upstream/master`.
 
 Aceite: UI mostra metadados sem quebrar `-c`, `-S`, `-d`.
-
 ### Rotina após cada atualização do ani-cli
 
 1. `pacman -Q ani-cli` e comparar com a versão testada (5.2.0).

@@ -30,7 +30,6 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 ---
 
 ## Como funciona
-
 ### 1. Arquivos do sistema (nunca editar)
 
 | Caminho | Origem | Papel |
@@ -39,31 +38,31 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 | `/usr/share/man/man1/ani-cli.1` | pacote AUR | manual |
 | `/var/lib/pacman/local/ani-cli-*` | pacman | metadados do pacote |
 | `~/.local/state/ani-cli/ani-hsts` | runtime | histórico TSV |
-
 ### 2. Repositório do projeto
 
 | Caminho | Status | Papel |
 |---|---|---|
 | `docs/` | existente | este vault |
 | `.upstream/ani-cli/` | existente (clone raso, ignorado no git) | fonte de consulta |
-| `src/` | vazio (será Go na 1B) | código da UI |
-| `bin/` | vazio | executáveis do usuário |
-| `tests/` | vazio | fixtures e testes de contrato |
+| `src/ani-menu.sh` | criado (1A) | menu fzf tematizado |
+| `bin/ani` | criado (1A) | wrapper do ani-cli |
+| `install.sh` | criado (1A) | symlinks em `~/.local/bin` |
+| `tests/` | criado (1A) | fixtures, contrato, smoke, stubs |
 | `.gitignore` | criado | ignora `.upstream/`, temporários |
 
 Dependência de build: `go 1.27.1` (`/usr/sbin/go`, já instalado).
-
 ### 3. Arquivos planejados (Fase 1A — protótipo fzf)
 
 | Caminho final | Ação | Papel | Depende de |
 |---|---|---|---|
-| `src/ani-menu.sh` | criar | protótipo do contrato em bash + fzf, tema Ayaka | [[Contrato do Menu]] |
-| `bin/ani` | criar | wrapper: exporta `ANI_CLI_MENU` e chama `/usr/bin/ani-cli` | [[Modulo CLI e Configuracao]] |
-| `~/.local/bin/ani` | symlink | atalho no PATH | `bin/ani` |
-| `~/.local/bin/ani-menu` | symlink | descoberto pelo `command -v` do ani-cli | `src/ani-menu.sh` |
-| `tests/fixtures/*.stdin` | criar | entradas reais de menu | [[Plano de Testes]] |
-| `tests/contract.sh` | criar | valida protocolo | [[Contrato do Menu]] |
+| `src/ani-menu.sh` | criado | protótipo do contrato em bash + fzf, tema Ayaka | [[Contrato do Menu]] |
+| `bin/ani` | criado | wrapper: exporta `ANI_CLI_MENU` e chama `/usr/bin/ani-cli` | [[Modulo CLI e Configuracao]] |
+| `~/.local/bin/ani` | criado | atalho no PATH | `bin/ani` |
+| `~/.local/bin/ani-menu` | criado | descoberto pelo `command -v` do ani-cli | `src/ani-menu.sh` |
+| `tests/fixtures/*` | criado | entradas reais de menu | [[Plano de Testes]] |
+| `tests/contract.sh` | criado | valida protocolo | [[Contrato do Menu]] |
 
+Estado em 28/11/2026: `ani` e `ani-menu` instalados em `~/.local/bin`; `ani -V` retorna 5.2.0.
 ### 3b. Arquivos planejados (Fase 1B — TUI Go)
 
 | Caminho final | Ação | Papel |
@@ -75,7 +74,6 @@ Dependência de build: `go 1.27.1` (`/usr/sbin/go`, já instalado).
 | `internal/menu/protocol.go` | criar | parse stdin/argv e saída de seleção |
 | `bin/ani-menu` | gerar (`go build`) | binário final |
 | `~/.local/bin/ani-menu` | symlink | troca do protótipo pelo binário |
-
 ### 4. Arquivos planejados (Fase 2, somente se aprovada)
 
 | Caminho final | Ação | Papel |
@@ -83,14 +81,12 @@ Dependência de build: `go 1.27.1` (`/usr/sbin/go`, já instalado).
 | `src/ani-player` | criar | wrapper de mpv com IPC e OSD |
 | `~/.config/ani-cli-ui/player.conf` | criar | flags e atalhos |
 | `bin/ani` | editar | exportar `ANI_CLI_PLAYER` |
-
 ### 5. Arquivos de configuração do usuário (edições mínimas)
 
 | Caminho | Ação | Motivo |
 |---|---|---|
 | `~/.config/fish/config.fish` | adicionar 2–3 linhas | `fish_add_path ~/.local/bin` (já existe) e alias opcional `ani` |
 | `~/.local/share/applications/` | opcional | atalho de desktop, se a UI virar app |
-
 ### 6. Fase 3 (fork)
 
 Se e somente se a UI precisar de dados que o menu não recebe (capa, sinopse, IDs), os arquivos passam a ser:

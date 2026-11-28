@@ -12,7 +12,7 @@ Especificação do protocolo entre o ani-cli e o programa definido em `ANI_CLI_M
 
 - Emissor: `/usr/bin/ani-cli` linhas 9–35 (`menu`, `nth`)
 - Consumidores: linhas 629–650, 652, 680, 694
-- Implementação futura: `src/ani-menu`
+- Implementação de referência: `src/ani-menu.sh` — [[Modulo UI Prototipo]]
 
 ## Do que depende
 
@@ -115,4 +115,4 @@ O contrato depende de `menu()` e `nth()`. Mudanças de versão devem ser revalid
 
 - `/usr/bin/ani-cli` — [[Modulo Menu e Contrato de UI]]
 - `docs/06-Testes/Plano de Testes.md` — [[Plano de Testes]]
-- `src/ani-menu` (a criar) — [[Mapa de Arquivos]]
+- `src/ani-menu.sh` — [[Modulo UI Prototipo]]
