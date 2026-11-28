@@ -92,7 +92,7 @@ Aceite 1D (28/11/2026): `ani --genre Sci-Fi` e `ani --genre` (seletor) chegaram 
 
 ### Fase 3 — Dados ricos (condicional)
 
-Só se a UI precisar de capa/sinopse/IDs: avaliar `--json` upstream (e a mensagem de `ep_list` vazio); senão, fork mínimo + `packaging/PKGBUILD`, com rebase em `upstream/master`.
+Só se a UI precisar de capa/sinopse/IDs: avaliar `--json` upstream (e a mensagem de `ep_list` vazio); senão, fork mínimo + `packaging/PKGBUILD`, com rebase em `upstream/master`. Filtros de idioma (áudio/legenda) também entram aqui.
 
 ### Rotina após cada atualização do ani-cli
 

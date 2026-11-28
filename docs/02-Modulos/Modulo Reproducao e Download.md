@@ -53,6 +53,7 @@ Chama `miruro_media <ep_no> <mode>`; se falhar, `die "No sources found for $mode
 - Monta headers `Origin`, flags HLS, `--audio-file`, `--sub-file`, título.
 - `case "$player_function"` cobre `debug`, `android_mpv`, `vlc`, `flatpak mpv`, `mpv`, `iina`, `syncplay`, `download`, `catt`, `iSH` e fallback genérico. O ramo é escolhido pelo **nome** do executável: o wrapper `src/ani-mpv` cai em `*mpv*`, que passa headers e legenda.
 - Com `no_detach=0` (default), mpv roda em background (`nohup ... &`); o menu pós-play aparece imediatamente com fzf e espera o player fechar com menus externos (`[ "$menu_program" != "fzf" ] && wait`, linha 442).
+- `--dub`/`ANI_CLI_MODE=dub` troca para a trilha `dub`; o script não escolhe idioma — [[Modulo Camada Miruro]].
 
 ### 4. Loop pós-episódio (686–707)
 

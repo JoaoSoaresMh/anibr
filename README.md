@@ -42,6 +42,7 @@ ani -e 5-8 "naruto"  # intervalo de episódios
 ani -d "naruto"      # baixar em vez de tocar
 ani --genre          # escolher um gênero na TUI
 ani --genre Sci-Fi   # ir direto aos animes do gênero
+ani --dub "naruto"   # pedir a trilha dublada
 ```
 
 `ani-cli` direto continua usando o fzf padrão; a UI nova só entra pelo wrapper `ani`.
@@ -59,6 +60,12 @@ ani -g Fantasy -e 1            # flags normais continuam valendo
 ```
 
 Limitações: só a primeira página (24 títulos), o encadeamento usa o **título exibido** (inglês/romaji) e títulos duplicados podem resolver para outra entrada. `--genre` não combina com `-S` nem `-c`. Detalhes em [`docs/02-Modulos/Modulo Generos.md`](docs/02-Modulos/Modulo%20Generos.md).
+
+## Dublagem e idiomas
+
+`--dub` (ou `ANI_CLI_MODE=dub`) pede a trilha dublada. O ani-cli não escolhe o idioma: ele pega o primeiro provedor/qualidade do track `dub`, normalmente inglês. As legendas saem **sempre em inglês**, mesmo quando o Miruro tem português (o script filtra `language:"en"`).
+
+Ou seja: dublagem existe na fonte (em JJK há inglês, português, espanhol, francês, alemão, italiano, russo e árabe), mas hoje não dá para escolher PT-BR pelo ani-cli. Para isso seria preciso filtrar áudio/legenda por idioma — patch/fork ou um resolvedor próprio.
 
 ## Atalhos
 
