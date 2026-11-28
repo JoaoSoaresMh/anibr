@@ -10,5 +10,11 @@ ani_cli=/usr/bin/ani-cli
     exit 127
 }
 
-export ANI_CLI_MENU="${ANI_CLI_MENU:-$root/src/ani-menu.sh}"
+# Prefere a TUI em Go; usa o protótipo fzf enquanto o binário não existir.
+default_menu="$root/src/ani-menu.sh"
+if [ -x "$root/bin/ani-menu" ]; then
+    default_menu="$root/bin/ani-menu"
+fi
+
+export ANI_CLI_MENU="${ANI_CLI_MENU:-$default_menu}"
 exec "$ani_cli" "$@"
