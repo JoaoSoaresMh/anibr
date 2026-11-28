@@ -13,6 +13,8 @@ fi
 args=()
 for arg in "$@"; do
     case "$arg" in
+        --sub-file=*) args+=("--mpv-sub-files=${arg#--sub-file=}") ;;
+        --audio-file=*) args+=("--mpv-audio-files=${arg#--audio-file=}") ;;
         --mpv-* | --) args+=("$arg") ;;
         --*) args+=("--mpv-${arg#--}") ;;
         *) args+=("$arg") ;;
