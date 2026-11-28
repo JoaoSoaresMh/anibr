@@ -1,18 +1,18 @@
-# Plano: Interface Principal (Ancci)
+# Plano: Interface Principal (ANI CLI)
 
 ## O que é
 
-Visão de produto para `ani` **sem argumentos** abrir uma home em tela cheia — nome provisório “Ancci” — com busca e filtros, em vez de cair direto no prompt do ani-cli.
+`ani` sem argumentos abre uma home em tela cheia com o cabeçalho **ANI CLI**: busca, filtros, continuar assistindo, populares e gêneros. `ani "título"` continua indo direto à busca.
 
 ## Para que serve
 
-Centralizar descoberta, filtros, histórico e reprodução numa única TUI, reduzindo menus e mantendo o ani-cli como fonte de dados e fallback.
+Centralizar descoberta e reduzir menus, mantendo o ani-cli como motor de episódios/reprodução e fallback.
 
 ## Onde está
 
-- `docs/04-Mudancas/Plano da Interface Principal.md` (este rascunho)
-- Futuro: `cmd/ancci`, `internal/home`, `internal/miruro`, `internal/player`, `internal/store`
-- Decisões que sairão daqui: ADRs novas
+- `docs/04-Mudancas/Plano da Interface Principal.md` (este plano)
+- Futuro: `cmd/ani-home`, `internal/miruro`, `internal/home`, `internal/player`, `internal/store`
+- Decisões: ADRs a criar na implementação
 
 ## Do que depende
 
@@ -32,64 +32,54 @@ Centralizar descoberta, filtros, histórico e reprodução numa única TUI, redu
 
 ## Como funciona
 
-### 1. Fluxo proposto
+### 1. Decisões tomadas (28/11/2026)
 
-`ani` → home (busca, filtros, continuar, populares) → resultados → detalhes → episódios/língua/qualidade → player. `ani "título"` continua indo direto para a busca. Teclado + mouse (a confirmar).
+- Nome/cabeçalho: **ANI CLI**.
+- Mouse: teclado **+ mouse completo** (clique em itens/filtros, scroll).
+- Alcance: **faseado**; home agora, cliente completo depois, ani-cli como fallback.
+- Idioma: **escolher ao tocar**, com preferência PT-BR (1 requisição por título).
+- Filtros da v1: **gênero, título, ordenação, idioma**.
+- Home: **continuar assistindo, populares/em alta, explorar gêneros**.
+- `ani "título"`: **direto à busca**; a home só abre sem argumentos.
 
-### 2. Layout
+### 2. Fluxo e layout
 
-Header “Ancci”; barra de busca; linha de filtros; lista de resultados com painel de detalhes; rodapé de atalhos. Mouse: clique em item/filtro e scroll. A TUI atual (`internal/ui`) já tem tema, lista, detalhes e busca — a home reaproveita essas peças.
+`ani` → home → resultados → detalhe → episódios/idioma/qualidade → player.
+
+Header “ANI CLI”; busca no topo; chips de filtro; seções Continuar/Populares/Gêneros; lista com painel de detalhes; rodapé de atalhos. Teclado: setas/`j k`, `/` busca, `Tab` foca filtros, `⏎` abre, `?` ajuda, `q` sai. Mouse: clique em chip/linha e scroll; regiões recalculadas no resize.
 
 ### 3. Dados e filtros
 
-`/search` aceita `q`, `genres`, `yearFrom`, `yearTo`, `minScore`, `maxScore`, `format`, `status`, `season`, `country`, `sort` e `cursor`. `page=N` responde 400; a paginação é por `nextCursor` (há `hasMore`). **Não há filtro de idioma no catálogo**: idiomas vêm do watch page (`tracks: dub/sub/ssub`).
+`/search` aceita `q`, `genres`, `yearFrom`, `yearTo`, `minScore`, `maxScore`, `format`, `status`, `season`, `country`, `sort` e `cursor`. `page=N` responde 400; paginação é por `nextCursor` (`hasMore`).
 
-### 4. Opções de arquitetura
+Ordenação: só o padrão (Mais Populares), `title` e `duration` são aceitos; valores como `score`/`newest` respondem 400. Para “Nota” e “Ano”, ordenar no cliente sobre os 24 itens carregados (ou mapear depois). Gênero é single-select na v1.
 
-| Opção | Entrega | Custo | Risco |
-|---|---|---|---|
-| A. Descoberta + hand-off | Home e filtros; depois ani-cli | Médio | Baixo |
-| B. Cliente completo | Episódios, idiomas, qualidade e player no app | Alto | Alto (duplica Miruro) |
-| C. Faseado | A agora, B depois, com fallback | Médio→alto | Controlado |
+### 4. Arquitetura
 
-Recomendação: **C**. Começar pela home de descoberta, manter `ani-cli` no caminho de reprodução e evoluir o cliente só onde a UX exigir (idioma, histórico).
+Opção **C (faseada)**: a home entrega descoberta e, ao escolher, chama o fluxo atual via `tea.ExecProcess` com `ANI_CLI_EXACT=1 -S 1 "<título exibido>"`; “Continuar” usa `-e <episódio>`. Se o cliente próprio falhar, o ani-cli assume.
+
+Componentes: `internal/miruro` (HTTP, parser, fixtures), `internal/home` (Bubble Tea, busca/filtros/mouse), `internal/player` (mpv/idioma) e `internal/store` (histórico JSON + import do `ani-hsts`).
 
 ### 5. Idiomas
 
-Filtrar o catálogo por idioma exige ler o watch page de cada resultado (24 requisições) e cachear. Alternativa mais barata: escolher áudio/legenda no detalhe (1 requisição) com preferência PT-BR configurável. O ani-cli não filtra idioma; para tocar em PT-BR é preciso resolvedor próprio ou patch/fork.
+Decisão: o chip “Idioma” é uma **preferência** (PT-BR > EN). Ao abrir um título, o detalhe busca o watch page (1 requisição), lista áudio/legenda disponíveis e aplica a preferência; se faltar, cai para inglês e avisa. Filtrar o catálogo (esconder títulos sem PT-BR) exigiria 24 watch pages e cache — fica para a Fase C.
 
-### 6. Componentes previstos
+**Pendência**: confirmar se o filtro “Idioma” da v1 é essa preferência ou um filtro de catálogo desde já.
 
-- `internal/miruro`: HTTP, parser de `/search` (filtros/cursor) e do watch page (episódios, tracks, m3u8), com fixtures HTML.
-- `internal/home`: modelo Bubble Tea da home (busca, filtros, resultados, detalhes, mouse).
-- `internal/player`: monta o mpv com áudio/legenda escolhidos; reusa `src/ani-mpv`.
-- `internal/store`: histórico próprio (JSON) + import do `ani-hsts`.
-- Fallback: se o cliente falhar, chama o fluxo atual (ani-cli + TUI de menu).
+### 6. Fases
 
-### 7. Fases
-
-- **A — Home de descoberta**: busca título/gênero, filtros, resultados/detalhes, mouse, hand-off ao ani-cli; `ani "x"` direto preservado.
+- **A — Home**: busca título/gênero, ordenação, preferência de idioma, Continuar/Populares/Gêneros, mouse, hand-off; `ani "x"` direto preservado.
 - **B — Detalhe rico**: episódios, idiomas de áudio/legenda, qualidade e player no app; fallback.
-- **C — Histórico e escala**: continuar assistindo, carga incremental (cursor), cache e capas opcionais no kitty.
+- **C — Escala**: histórico próprio/continuar completo, carga incremental por cursor, cache e capas opcionais no kitty.
 - **D — Upstream**: `--json` ou fork mínimo se os dados do watch page não bastarem.
-
-## Decisões pendentes
-
-1. Nome/marca no topo: “Ancci”?
-2. “Clicável” = mouse de verdade ou só teclado?
-3. Alcance: A, B ou C?
-4. Idioma: escolher ao tocar, filtrar catálogo ou ambos?
-5. Filtros essenciais da primeira versão.
-6. Conteúdo da home (continuar, populares, gêneros…).
-7. Comportamento de `ani "título"` (direto ou home preenchida).
 
 ## O que pode quebrar se for alterado
 
-1. **HTML do Miruro**: parser no Go duplica o shell; mudanças no site quebram os dois se não houver fixture/teste.
-2. **Filtro de idioma no catálogo**: 24 watch pages por busca podem gerar rate limit/Cloudflare e home lenta.
-3. **Mouse**: regiões clicáveis dependem do layout; redimensionar precisa recalcular.
+1. **HTML do Miruro**: parser no Go duplica o shell; sem fixtures/testes, uma mudança no site quebra os dois.
+2. **Filtro de idioma no catálogo**: 24 watch pages por busca podem gerar rate limit e home lenta.
+3. **Mouse**: regiões clicáveis dependem do layout; resize/filtros precisam recalcular.
 4. **Dois caminhos de reprodução**: cliente próprio e ani-cli podem divergir em headers/idioma/legenda.
-5. **Histórico próprio**: migrar do `ani-hsts` sem perder IDs e progresso.
+5. **Histórico próprio**: migrar do `ani-hsts` sem perder IDs/progresso.
 6. **Escopo**: começar pelo cliente completo multiplica o custo antes de validar a home.
 
 ## Arquivos Relacionados
