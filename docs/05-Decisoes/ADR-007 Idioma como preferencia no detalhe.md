@@ -2,20 +2,21 @@
 
 ## Status
 
-Aceita (preferência na Fase A; reprodução na Fase B).
+Aceita e implementada (Fase B).
 
 ## Contexto
 
-O Miruro expõe dublagem e legendas em vários idiomas (Jujutsu Kaisen tem dub em inglês, português, espanhol, francês, alemão, italiano, russo e árabe; legendas incluem português Brasil). O ani-cli filtra legendas em inglês e não escolhe o idioma do `--dub`.
+O Miruro tem legendas em vários idiomas e, em algumas séries, áudio dublado em vários idiomas. Os labels da página são de legenda; o idioma do áudio está no master HLS (`#EXT-X-MEDIA`). Frieren oferece áudio PT; JJK e Naruto não (JJK tem JA/EN/DE).
 
-Filtrar o catálogo por idioma exigiria ler o watch page de cada resultado (24 requisições) e cachear, deixando a home lenta e sujeita a rate limit. Escolher no detalhe custa 1 requisição.
+O ani-cli filtra legendas em inglês e não escolhe o idioma do `--dub`. Filtrar o catálogo por idioma exigiria ler o watch page de cada resultado (24 requisições) e cachear.
 
 ## Decisão
 
-- O chip “Idioma” da home é uma **preferência de reprodução** (PT-BR > EN), não um filtro de catálogo.
-- Ao abrir um título, o detalhe busca o watch page, lista áudio/legenda disponíveis e aplica a preferência; se o idioma não existir, cai para inglês e avisa.
-- A v1 não esconde títulos sem o idioma. Um filtro de catálogo pode entrar na Fase C, com cache e carregamento assíncrono.
-- A reprodução em PT-BR depende do resolvedor próprio (Fase B) ou de patch/fork no ani-cli.
+- O chip “Idioma” da home é uma **preferência** (PT-BR > EN), não um filtro de catálogo.
+- Ao abrir um título, o detalhe busca o watch page e os masters HLS, lista áudio/legenda disponíveis e aplica a preferência.
+- Áudio: PT-BR se a fonte anunciar; senão **japonês original**. Legenda: PT-BR; senão inglês; senão desligada.
+- A legenda é baixada com o referer do `ssub` e salva num temp com extensão detectada pelo conteúdo.
+- A v1 não esconde títulos sem o idioma. Um filtro de catálogo pode entrar na Fase C, com cache.
 
 ## Consequências
 
@@ -24,11 +25,13 @@ Filtrar o catálogo por idioma exigiria ler o watch page de cada resultado (24 r
 - Home rápida: uma requisição por título aberto, não 24 por busca.
 - Preferência explícita, fácil de trocar e de entender.
 - Não promete idioma que o título não tem: o detalhe mostra o que existe.
+- PT-BR funciona quando a fonte oferece (Frieren); legenda PT é mais comum.
 
 ### Negativas
 
 - A lista inicial pode incluir títulos sem PT-BR; o usuário só descobre no detalhe.
-- A Fase A ainda toca no idioma do ani-cli (inglês), não na preferência.
+- Descobrir áudio exige baixar um master por provedor; a tela mostra carregando.
+- Nem toda série tem áudio PT; o padrão cai para o original japonês.
 - Um filtro de catálogo fica para depois, se for desejado.
 
 ### Trade-offs aceitos
@@ -46,4 +49,5 @@ Filtrar o catálogo por idioma exigiria ler o watch page de cada resultado (24 r
 
 - `docs/04-Mudancas/Plano da Interface Principal.md` — [[Plano da Interface Principal]]
 - `docs/02-Modulos/Modulo Camada Miruro.md` — [[Modulo Camada Miruro]]
+- `docs/02-Modulos/Modulo Detalhe.md` — [[Modulo Detalhe]]
 - `docs/05-Decisoes/ADR-006 Home ANI CLI faseada.md` — [[ADR-006 Home ANI CLI faseada]]

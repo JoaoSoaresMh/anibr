@@ -94,9 +94,9 @@ Aceite 1D (28/11/2026): `ani --genre Sci-Fi` e `ani --genre` (seletor) chegaram 
 
 Só se a UI precisar de capa/sinopse/IDs: avaliar `--json` upstream (e a mensagem de `ep_list` vazio); senão, fork mínimo + `packaging/PKGBUILD`, com rebase em `upstream/master`. Filtros de idioma (áudio/legenda) também entram aqui.
 
-### Fase 4 — Home ANI CLI (Fase A concluída)
+### Fase 4 — Home + Detalhe (Fases A/B concluídas)
 - [x] Home, busca/gênero, ordenação, idioma, mouse, hand-off e testes — [[Modulo Home]].
-- [ ] Fase B: detalhe/idiomas/player.
+- [x] Detalhe, áudio/legenda, player e testes — [[Modulo Detalhe]]; Fase C: histórico/paginação/cache.
 
 ### Rotina após cada atualização do ani-cli
 

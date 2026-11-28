@@ -11,17 +11,19 @@ Dar uma porta de entrada única e descobrível, sem decorar flags. `ani "título
 ## Onde está
 
 - `cmd/ani-home/main.go` — entrada, fetcher e programa Bubble Tea
-- `internal/miruro/` — cliente, `curl-impersonate`, parser de `/search`, paginação
+- `internal/miruro/` — cliente, `curl-impersonate`, parser de `/search` e watch page
 - `internal/store/` — histórico (`ani-hsts`) e configuração (`config.json`)
 - `internal/ui/home.go`, `home_layout.go`, `home_view.go` — modelo, hit-testing e render
-- `tests/home_e2e.py`, `tests/fixtures/home-*.html` — e2e por pty e fixtures
+- `internal/ui/detail.go`, `detail_view.go` — episódios, idiomas e player
+- `tests/home_e2e.py`, `tests/detail_e2e.py`, `tests/fixtures/home-*.html` — e2e e fixtures
 - `bin/ani` — abre a home quando não há argumentos; fallback para ani-cli
 
 ## Do que depende
 
 - [[Modulo Camada Miruro]] — busca e formato dos itens
+- [[Modulo Detalhe]] — episódios, idiomas e player abertos pela home
 - [[Modulo Generos]] — lista canônica de gêneros
-- [[Modulo Player Wrapper]] — reprodução após o hand-off
+- [[Modulo Player Wrapper]] — reprodução após o detalhe
 - `curl-impersonate` e `miruro.cx`
 - [[ADR-006 Home ANI CLI faseada]] e [[ADR-007 Idioma como preferencia no detalhe]]
 
@@ -49,19 +51,19 @@ A busca usa `q`; o gênero usa `genres`; o cursor vem de `nextCursor`. Ordenaç�
 
 ### 4. Idioma
 
-O chip é uma **preferência** (PT-BR > English), salva em `~/.config/ani-cli-ui/config.json`. A Fase A não filtra o catálogo nem troca a faixa; a aplicação no player é a Fase B. Ver [[ADR-007 Idioma como preferencia no detalhe]].
+O chip é uma **preferência** (PT-BR > English), salva em `~/.config/ani-cli-ui/config.json`. O detalhe aplica em áudio (se a fonte anunciar PT) e legenda; se não houver, usa japonês original + legenda PT ou inglês. Ver [[Modulo Detalhe]] e [[ADR-007 Idioma como preferencia no detalhe]].
 
 ### 5. Hand-off
 
-Ao abrir um anime, a home chama `ani -S 1 "<título>"` com `ANI_CLI_EXACT=1`, via `tea.ExecProcess` (a TUI é suspensa e retomada). “Continuar” adiciona `-e <episódio>`. Se o título exato falhar, vale a limitação de títulos duplicados do [[Modulo Generos]].
+Escolher um anime em Populares/Resultados abre o detalhe (Fase B). O hand-off antigo a `ani -S 1 "<título>"` com `ANI_CLI_EXACT=1` continua em “Continuar” e no fallback `f` do detalhe. Se o título exato falhar, vale a limitação de duplicados do [[Modulo Generos]].
 
 ### 6. Mouse
 
-`tea.WithMouseCellMotion`; o layout calcula regiões para busca, abas, chips e linhas. Clique seleciona; clique na linha já selecionada abre. Roda do mouse move o cursor. O layout é recalculado a cada resize.
+`tea.WithMouseCellMotion`; o layout calcula regiões para busca, abas, chips e linhas. Clique seleciona; clique na linha já selecionada abre. Roda do mouse move o cursor. O detalhe tem o mesmo esquema para episódios/idiomas. O layout é recalculado a cada resize.
 
 ### 7. Dados e cache
 
-`miruro.Client` usa `curl-impersonate` em produção e `ANI_HOME_SOURCE` (arquivo HTML) nos testes. O parser extrai ID, título (inglês → romaji), formato, status, episódios, nota, ano e descrição. A home carrega 24 itens por vez; paginação por cursor ainda não está na UI.
+`miruro.Client` usa `curl-impersonate` em produção e `ANI_HOME_SOURCE`/`ANI_HOME_WATCH_SOURCE` (fixtures) nos testes. O parser extrai ID, título (inglês → romaji), formato, status, episódios, nota, ano e descrição. A home carrega 24 itens por vez; paginação por cursor ainda não está na UI.
 
 ## O que pode quebrar se for alterado
 
@@ -69,12 +71,13 @@ Ao abrir um anime, a home chama `ani -S 1 "<título>"` com `ANI_CLI_EXACT=1`, vi
 2. **Hand-off por título**: `ANI_CLI_EXACT` depende do título exibido; títulos duplicados ou com `+` podem falhar.
 3. **stdout da home**: a home não usa o contrato do menu; se ela imprimir algo no stdout, não quebra o ani-cli, mas polui o terminal após sair.
 4. **Mouse**: as coordenadas vêm 0-based do Bubble Tea; mudar o layout sem atualizar `homeLayout` desalinha os cliques.
-5. **Idioma**: o chip salva preferência, mas não troca áudio/legenda na Fase A; prometer isso quebra a expectativa.
+5. **Idioma**: o chip é preferência; o detalhe só aplica o que a fonte oferece. Prometer PT-BR em toda série quebra a expectativa (JJK/Naruto não têm áudio PT).
 6. **Histórico**: títulos antigos podem não casar no `ANI_CLI_EXACT`; o `ani-hsts` não guarda o ID do Miruro.
 
 ## Arquivos Relacionados
 
 - `cmd/ani-home/main.go` — [[Modulo Home]]
+- `internal/ui/detail.go` — [[Modulo Detalhe]]
 - `bin/ani` — [[Mapa de Arquivos]]
 - `docs/05-Decisoes/ADR-006 Home ANI CLI faseada.md` — [[ADR-006 Home ANI CLI faseada]]
 - `tests/home_e2e.py` — [[Plano de Testes]]

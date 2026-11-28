@@ -62,12 +62,12 @@ Componentes: `internal/miruro` (HTTP, parser, fixtures), `internal/home` (Bubble
 
 ### 5. Idiomas
 
-Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > EN), não um filtro de catálogo. Na Fase A ele apenas salva a preferência; na Fase B, ao abrir um título, o detalhe busca o watch page (1 requisição), lista áudio/legenda disponíveis e aplica a escolha; se faltar, cai para inglês e avisa. Esconder títulos sem o idioma exigiria 24 watch pages e cache; fica fora da v1 (Fase C, se desejado).
+Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > EN), não um filtro de catálogo. O detalhe busca o watch page e os masters HLS, lista áudio/legenda e aplica a escolha. Áudio PT só quando a fonte anuncia (Frieren sim; JJK/Naruto não); senão original japonês. Legenda PT > EN > desligada. Esconder títulos sem o idioma exigiria 24 watch pages e cache; fica fora da v1 (Fase C).
 
 ### 6. Fases
 
 - **A — Home (concluída)**: busca título/gênero, ordenação, preferência de idioma, Continuar/Populares/Gêneros, mouse, hand-off; `ani "x"` direto preservado.
-- **B — Detalhe rico**: episódios, idiomas de áudio/legenda, qualidade e player no app; fallback.
+- **B — Detalhe rico (concluída)**: episódios, áudio/legenda, player no app e fallback.
 - **C — Escala**: histórico próprio/continuar completo, carga incremental por cursor, cache e capas opcionais no kitty.
 - **D — Upstream**: `--json` ou fork mínimo se os dados do watch page não bastarem.
 
@@ -79,7 +79,14 @@ Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > E
 - [x] Histórico: lê `ani-hsts` para “Continuar”; resolvedor por título exato.
 - [x] Testes: Go (parser/filtros/layout/mouse) e `tests/home_e2e.py` (teclado e mouse).
 
-Próximo: **Fase B** — detalhe com episódios/idiomas e reprodução em PT-BR.
+### Entregue na Fase B
+
+- [x] Watch parser (`internal/miruro/watch.go`): episódios, streams, legendas.
+- [x] Áudio a partir dos masters HLS; original + dublagens; padrão PT se existir.
+- [x] Legendas PT/EN/etc. baixadas com o referer do ssub; ASS/VTT/SRT por conteúdo.
+- [x] Player com `--alang`, legenda local, headers e wrapper `src/ani-mpv`; fallback `f`.
+
+Próximo: **Fase C** — histórico próprio, paginação por cursor e cache.
 
 ## O que pode quebrar se for alterado
 

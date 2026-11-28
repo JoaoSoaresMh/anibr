@@ -72,11 +72,11 @@ GET `watch/<show_id>/x?ep=<n>`, localiza `tracks:[...]`, filtra `ssub sub` ou `d
 
 ### 6. Faixas e idiomas
 
-O watch page traz três trilhas: `dub` (áudio), `sub` e `ssub` (legendas). O Miruro expõe vários idiomas: em Jujutsu Kaisen, o dub tem inglês, português, espanhol, francês, alemão, italiano, russo e árabe; as legendas incluem português (Brasil, Crunchyroll). Naruto só trouxe inglês.
+O watch page traz `dub` (áudio), `sub` e `ssub` (legendas). Os labels da página (Portuguese, English…) são de **legenda**; o idioma do **áudio** está no master HLS de cada provedor, em `#EXT-X-MEDIA:TYPE=AUDIO,LANGUAGE=...`.
 
-O ani-cli filtra legendas por inglês (`language:"en..."` ou label English) e **não** filtra o idioma do dub: `--dub`/`ANI_CLI_MODE=dub` coleta todos os provedores e o `best` escolhe por provedor/qualidade, sem informar o idioma. Em JJK ele selecionou `Vidstream-1` (provedor sem rótulo) com legenda inglesa, deixando o provedor `hop` (português) de fora. Não há opção de PT-BR hoje.
+Exemplos (28/11/2026): Frieren tem áudio PT/EN/ES/FR/DE/IT/JA etc. e legenda PT (Brasil, Crunchyroll, ASS); JJK tem áudio JA/EN/DE e legenda PT; Naruto/One Piece não anunciaram áudio PT. Não há garantia de dublagem PT.
 
-Consequência: o padrão é legenda em inglês; dublagem existe na fonte, mas a escolha de idioma exige patch/fork ou um resolvedor próprio.
+O ani-cli filtra legendas em inglês e não escolhe o idioma do dub. O detalhe novo lê o master, lista idiomas e baixa a legenda com o referer do `ssub` — ver [[Modulo Detalhe]].
 
 ## O que pode quebrar se for alterado
 

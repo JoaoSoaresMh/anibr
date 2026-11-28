@@ -57,6 +57,7 @@ sequenceDiagram
 1. **Fontes**: `get_video_link` chama `miruro_media "$ep_no" "$mode"` e aborta se não houver fonte.
 2. **Qualidade**: `select_quality` aplica `ANI_CLI_QUALITY` (`best` default) e separa headers/legenda/áudio.
 3. **Comando do player**: `play_episode` monta `--referrer`, `Origin`, flags HLS, `--sub-file`, `--audio-file`, título e URL. O wrapper `src/ani-mpv` entra como `player_function` e injeta `extension_picky=0` antes desses argumentos — ver [[Modulo Player Wrapper]].
+   O detalhe do app (Fase B) tem um caminho próprio: escolhe o stream/idioma e chama `src/ani-mpv` com `--alang`/`--sub-file` — ver [[Modulo Detalhe]].
 4. **Detach**: por padrão `nohup ... &`; com `--no-detach` o player roda em primeiro plano e o script espera.
 5. **Histórico**: `update_history` roda logo após disparar o player.
 6. **Pós-play**: o loop usa `nth "Playing episode ..."`; `next/previous` navegam em `ep_list`, `select` reabre a lista, `change_quality` filtra `links`.
