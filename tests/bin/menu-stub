@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Menu determinístico para o teste de fumaça (não é a UI real).
+prompt="${!#}"
+input=$(cat)
+
+[ -n "${ANI_SMOKE_MENU_LOG:-}" ] && printf '%s\n' "$prompt" >>"$ANI_SMOKE_MENU_LOG"
+
+if [ -z "$input" ]; then
+    printf '%s\n' "${ANI_SMOKE_QUERY:-naruto}"
+    exit 0
+fi
+
+case "$prompt" in
+    *"Playing episode"*) printf 'quit\n' ;;
+    *) printf '%s\n' "$input" | head -n 1 ;;
+esac

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Wrapper da UI: aponta ANI_CLI_MENU para o ani-menu e delega ao pacote do sistema.
+set -eu
+
+root=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
+ani_cli=/usr/bin/ani-cli
+
+[ -x "$ani_cli" ] || {
+    printf 'ani: %s não encontrado (instale ani-cli)\n' "$ani_cli" >&2
+    exit 127
+}
+
+export ANI_CLI_MENU="${ANI_CLI_MENU:-$root/src/ani-menu.sh}"
+exec "$ani_cli" "$@"
