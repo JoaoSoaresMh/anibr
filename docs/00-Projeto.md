@@ -16,6 +16,7 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 - Idiomas: o detalhe lista áudio/legenda e aplica PT-BR quando a fonte oferece (Frieren tem; JJK/Naruto não têm áudio PT). `ani-cli` direto continua só com legenda inglesa. Ver [[Modulo Detalhe]].
 - Home “ANI CLI” **Fase A concluída**: `ani` sem argumentos abre a home com busca/gênero/ordenação, preferência de idioma, mouse, Continuar/Populares/Gêneros e hand-off. Ver [[Modulo Home]].
 - Fase B **concluída**: detalhe com episódios, áudio/legenda, download de legenda e player no app; fallback `f` para o ani-cli. Ver [[Modulo Detalhe]].
+- Aba **Novos** concluída: temporada atual via Miruro + datas do AniList, do lançamento mais recente ao mais antigo. Ver [[ADR-008 Novos por temporada com AniList]].
 - Ambiente: o sink padrão do PipeWire estava mudo/0% e foi desmutado a 30% em 28/11/2026 (não é código).
 - Testes: `go test ./...`, contrato, player, gêneros, home, detalhe, smoke e e2e por pty — todos verdes em 28/11/2026.
 - Go 1.27.1 instalado; módulo declara `go 1.24.0`.
@@ -61,6 +62,7 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 - [[ADR-005 Busca por genero sem fork]]: por que o gênero usa `?genres=` e o título exato.
 - [[ADR-006 Home ANI CLI faseada]]: por que a home vem antes do cliente completo e como faz o hand-off.
 - [[ADR-007 Idioma como preferencia no detalhe]]: por que idioma é preferência, não filtro de catálogo.
+- [[ADR-008 Novos por temporada com AniList]]: por que a aba Novos usa o AniList para datas.
 
 ### Testes
 

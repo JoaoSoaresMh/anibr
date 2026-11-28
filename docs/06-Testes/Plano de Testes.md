@@ -56,7 +56,7 @@ Asserções mínimas:
 - `internal/ui`: filtro incremental, escolha, cancelamento, navegação (`j/k/g/G`), marcas de episódios em ordem original, ajuda e renderização em largura normal/estreita.
 - `tests/player.sh`: wrapper do mpv, flag `extension_picky=0` e exportação em `bin/ani`.
 - `tests/genres.sh`: lista, parser, normalização, encadeamento e conflito de flags.
-- `internal/ui/home_test.go` + `detail_test.go`: layout, mouse, ordenação, idiomas e histórico.
+- `internal/ui/home_test.go` + `detail_test.go` e `internal/anilist`: layout, mouse, ordenação, idiomas, datas e histórico.
 
 ### 3. Teste de fumaça (com rede, sem vídeo)
 
@@ -99,7 +99,7 @@ tests/genre_e2e.py + home_e2e.py + detail_e2e.py # pty — OK
 pacman -Qkk ani-cli      # pacote íntegro
 ```
 
-Cobertura real: linha completa de anime, episódio isolado, qualidade, pós-play, prompt fora do stdout, modo texto, cancelamento, fontes resolvidas, player com URL/título/referrer, navegação por teclas, marcas, saída limpa, decodificação, home teclado/mouse, detalhe, idiomas e legenda baixada.
+Cobertura real: linha completa de anime, episódio isolado, prompt fora do stdout, modo texto, cancelamento, player com URL/título/referrer, navegação, marcas, saída limpa, decodificação, home teclado/mouse, aba Novos com datas, detalhe, idiomas e legenda baixada.
 
 ### 7. Testes que não faremos agora
 - Fora do escopo atual: reprodução contínua real, download completo, Windows/macOS/Termux e fallback `dmenu`/`rofi` (não instalados).

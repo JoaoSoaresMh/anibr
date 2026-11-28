@@ -39,20 +39,21 @@ Centralizar descoberta e reduzir menus, mantendo o ani-cli como motor de episód
 - Alcance: **faseado**; home agora, cliente completo depois, ani-cli como fallback.
 - Idioma: **escolher ao tocar**, com preferência PT-BR (1 requisição por título).
 - Filtros da v1: **gênero, título, ordenação, idioma**.
-- Home: **continuar assistindo, populares/em alta, explorar gêneros**.
+- Home: **continuar assistindo, populares/em alta, explorar gêneros e Novos**.
+- Novos: **temporada atual** pelo Miruro, ordenada por data do AniList (mais recente primeiro).
 - `ani "título"`: **direto à busca**; a home só abre sem argumentos.
 
 ### 2. Fluxo e layout
 
 `ani` → home → resultados → detalhe → episódios/idioma/qualidade → player.
 
-Header “ANI CLI”; busca no topo; chips de filtro; seções Continuar/Populares/Gêneros; lista com painel de detalhes; rodapé de atalhos. Teclado: setas/`j k`, `/` busca, `Tab` foca filtros, `⏎` abre, `?` ajuda, `q` sai. Mouse: clique em chip/linha e scroll; regiões recalculadas no resize.
+Header “ANI CLI”; busca no topo; chips de filtro; abas Continuar/Populares/Novos/Gêneros; lista com painel de detalhes; rodapé de atalhos. Teclado: setas/`j k`, `/` busca, `Tab` foca filtros, `⏎` abre, `?` ajuda, `q` sai. Mouse: clique em chip/linha e scroll; regiões recalculadas no resize.
 
 ### 3. Dados e filtros
 
 `/search` aceita `q`, `genres`, `yearFrom`, `yearTo`, `minScore`, `maxScore`, `format`, `status`, `season`, `country`, `sort` e `cursor`. `page=N` responde 400; paginação é por `nextCursor` (`hasMore`).
 
-Ordenação: só o padrão (Mais Populares), `title` e `duration` são aceitos; valores como `score`/`newest` respondem 400. Para “Nota” e “Ano”, ordenar no cliente sobre os 24 itens carregados (ou mapear depois). Gênero é single-select na v1.
+Ordenação: só o padrão (Mais Populares), `title` e `duration` são aceitos; valores como `score`/`newest` respondem 400. Para “Nota” e “Ano”, ordenar no cliente sobre os 24 itens carregados. Na aba Novos, `season`+`yearFrom/yearTo` filtram a temporada e o AniList fornece as datas; só os já lançados aparecem, em ordem decrescente. Gênero é single-select na v1.
 
 ### 4. Arquitetura
 
@@ -68,6 +69,7 @@ Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > E
 
 - **A — Home (concluída)**: busca título/gênero, ordenação, preferência de idioma, Continuar/Populares/Gêneros, mouse, hand-off; `ani "x"` direto preservado.
 - **B — Detalhe rico (concluída)**: episódios, áudio/legenda, player no app e fallback.
+- **B.1 — Novos (concluída)**: temporada atual + datas do AniList, do mais recente ao mais antigo.
 - **C — Escala**: histórico próprio/continuar completo, carga incremental por cursor, cache e capas opcionais no kitty.
 - **D — Upstream**: `--json` ou fork mínimo se os dados do watch page não bastarem.
 
@@ -75,7 +77,7 @@ Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > E
 
 - [x] `cmd/ani-home` + `bin/ani-home`; `bin/ani` sem argumentos abre a home (fallback para ani-cli).
 - [x] `internal/miruro`: busca com `q`/`genres`/`cursor`, parser e fixtures HTML.
-- [x] `internal/ui/home*`: Continuar/Populares/Gêneros, filtros, mouse e hand-off.
+- [x] `internal/ui/home*`: Continuar/Populares/Novos/Gêneros, filtros, mouse e hand-off.
 - [x] Histórico: lê `ani-hsts` para “Continuar”; resolvedor por título exato.
 - [x] Testes: Go (parser/filtros/layout/mouse) e `tests/home_e2e.py` (teclado e mouse).
 
@@ -85,6 +87,7 @@ Decisão: o chip “Idioma” é uma **preferência de reprodução** (PT-BR > E
 - [x] Áudio a partir dos masters HLS; original + dublagens; padrão PT se existir.
 - [x] Legendas PT/EN/etc. baixadas com o referer do ssub; ASS/VTT/SRT por conteúdo.
 - [x] Player com `--alang`, legenda local, headers e wrapper `src/ani-mpv`; fallback `f`.
+- [x] Aba Novos com `internal/anilist`, filtro de temporada e ordem por lançamento.
 
 Próximo: **Fase C** — histórico próprio, paginação por cursor e cache.
 
@@ -96,6 +99,7 @@ Próximo: **Fase C** — histórico próprio, paginação por cursor e cache.
 4. **Dois caminhos de reprodução**: cliente próprio e ani-cli podem divergir em headers/idioma/legenda.
 5. **Histórico próprio**: migrar do `ani-hsts` sem perder IDs/progresso.
 6. **Escopo**: começar pelo cliente completo multiplica o custo antes de validar a home.
+7. **Novos**: depende do relógio local e do AniList; sem datas, a ordem cai para popularidade e o limite é a página de 24.
 
 ## Arquivos Relacionados
 
@@ -103,4 +107,5 @@ Próximo: **Fase C** — histórico próprio, paginação por cursor e cache.
 - `docs/04-Mudancas/Plano de Implementacao.md` — [[Plano de Implementacao]]
 - `docs/02-Modulos/Modulo Generos.md` — [[Modulo Generos]]
 - `docs/02-Modulos/Modulo Home.md` — [[Modulo Home]]
+- `docs/05-Decisoes/ADR-008 Novos por temporada com AniList.md` — [[ADR-008 Novos por temporada com AniList]]
 - `docs/06-Testes/Plano de Testes.md` — [[Plano de Testes]]

@@ -12,6 +12,7 @@ Dar uma porta de entrada única e descobrível, sem decorar flags. `ani "título
 
 - `cmd/ani-home/main.go` — entrada, fetcher e programa Bubble Tea
 - `internal/miruro/` — cliente, `curl-impersonate`, parser de `/search` e watch page
+- `internal/anilist/` — datas de lançamento para a aba Novos
 - `internal/store/` — histórico (`ani-hsts`) e configuração (`config.json`)
 - `internal/ui/home.go`, `home_layout.go`, `home_view.go` — modelo, hit-testing e render
 - `internal/ui/detail.go`, `detail_view.go` — episódios, idiomas e player
@@ -20,8 +21,9 @@ Dar uma porta de entrada única e descobrível, sem decorar flags. `ani "título
 
 ## Do que depende
 
-- [[Modulo Camada Miruro]] — busca e formato dos itens
+- [[Modulo Camada Miruro]] — busca, temporada e formato dos itens
 - [[Modulo Detalhe]] — episódios, idiomas e player abertos pela home
+- AniList GraphQL — datas de lançamento da aba Novos
 - [[Modulo Generos]] — lista canônica de gêneros
 - [[Modulo Player Wrapper]] — reprodução após o detalhe
 - `curl-impersonate` e `miruro.cx`
@@ -43,11 +45,15 @@ Dar uma porta de entrada única e descobrível, sem decorar flags. `ani "título
 
 ### 2. Tela
 
-Abas **Continuar**, **Populares/Resultados** e **Gêneros**; busca no topo; chips de gênero, ordenação e idioma; lista + detalhe; rodapé. `Tab`/`1 2 3` trocam de aba, `/` foca a busca, `o` cicla a ordem, `l` o idioma, `?` mostra a ajuda.
+Abas **Continuar**, **Populares/Resultados**, **Novos** e **Gêneros**; busca no topo; chips de gênero, ordenação e idioma; lista + detalhe; rodapé. `Tab`/`1 2 3 4` trocam de aba, `/` foca a busca, `o` cicla a ordem, `l` o idioma, `?` mostra a ajuda.
 
 ### 3. Busca e filtros
 
 A busca usa `q`; o gênero usa `genres`; o cursor vem de `nextCursor`. Ordenação (Populares, Título, Nota, Ano) é aplicada **no cliente** sobre os 24 itens, porque o servidor só aceita o padrão, `title` e `duration`. A digitação tem debounce de 280 ms e descarta respostas antigas por geração.
+
+### 3b. Novos
+
+A aba calcula a temporada pelo mês (`WINTER`/`SPRING`/`SUMMER`/`FALL` + ano), busca `/search?season=...&yearFrom=...&yearTo=...` e pede as datas ao AniList pelos IDs. Mostra só os já lançados, do mais recente para o mais antigo; sem AniList, mantém a ordem do Miruro e avisa. Limite: 24 itens da página. Ver [[ADR-008 Novos por temporada com AniList]].
 
 ### 4. Idioma
 
@@ -72,7 +78,8 @@ Escolher um anime em Populares/Resultados abre o detalhe (Fase B). O hand-off an
 3. **stdout da home**: a home não usa o contrato do menu; se ela imprimir algo no stdout, não quebra o ani-cli, mas polui o terminal após sair.
 4. **Mouse**: as coordenadas vêm 0-based do Bubble Tea; mudar o layout sem atualizar `homeLayout` desalinha os cliques.
 5. **Idioma**: o chip é preferência; o detalhe só aplica o que a fonte oferece. Prometer PT-BR em toda série quebra a expectativa (JJK/Naruto não têm áudio PT).
-6. **Histórico**: títulos antigos podem não casar no `ANI_CLI_EXACT`; o `ani-hsts` não guarda o ID do Miruro.
+6. **Novos**: a temporada vem do relógio local; o AniList pode falhar e a ordem cai para popularidade. O limite de 24 é da página do Miruro.
+7. **Histórico**: títulos antigos podem não casar no `ANI_CLI_EXACT`; o `ani-hsts` não guarda o ID do Miruro.
 
 ## Arquivos Relacionados
 
@@ -80,4 +87,5 @@ Escolher um anime em Populares/Resultados abre o detalhe (Fase B). O hand-off an
 - `internal/ui/detail.go` — [[Modulo Detalhe]]
 - `bin/ani` — [[Mapa de Arquivos]]
 - `docs/05-Decisoes/ADR-006 Home ANI CLI faseada.md` — [[ADR-006 Home ANI CLI faseada]]
+- `docs/05-Decisoes/ADR-008 Novos por temporada com AniList.md` — [[ADR-008 Novos por temporada com AniList]]
 - `tests/home_e2e.py` — [[Plano de Testes]]

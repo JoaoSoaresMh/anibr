@@ -57,7 +57,7 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 | `bin/ani-menu` | 1B | binário gerado, **ignorado no git** |
 | `build.sh` | 1B | compila o binário |
 | `install.sh` | 1A | build + symlinks em `~/.local/bin` |
-| `tests/` | 1A/1B/1C/1D | fixtures, contrato, smoke, player, gêneros, home, detalhe, e2e e stubs |
+| `tests/` | 1A/1B/1C/1D | fixtures, contrato, smoke, player, gêneros, home, novos, detalhe, e2e e stubs |
 | `tests/genres.sh` | 1D | parser offline; `genre_e2e.py` valida o fluxo por pty |
 | `.gitignore` | — | ignora `.upstream/`, `bin/ani-menu`, temporários |
 | `~/.local/bin/ani` | 1A | symlink para `bin/ani` |
@@ -68,7 +68,7 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 | Caminho | Ação | Papel |
 |---|---|---|
 | `cmd/ani-home/main.go` | criado | entrada; home e hand-off |
-| `internal/miruro/` + `internal/home/` + `internal/store/` | criado | busca/watch, TUI, histórico/config |
+| `internal/miruro/` + `internal/anilist/` + `internal/home/` + `internal/store/` | criado | busca/watch, datas, TUI, histórico/config |
 | `internal/ui/detail*` | criado | episódios, idiomas e player — [[Modulo Detalhe]] |
 | `bin/ani-home` | gerado | binário (ignorado no git) |
 

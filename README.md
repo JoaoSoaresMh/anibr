@@ -2,7 +2,7 @@
 
 Interface própria para o [ani-cli](https://github.com/pystardust/ani-cli) 5.2, em Go + [Bubble Tea](https://github.com/charmbracelet/bubbletea), instalada **por cima** do pacote do sistema. O `/usr/bin/ani-cli` não é editado: a UI pluga no contrato `ANI_CLI_MENU` e continua funcionando depois de `paru -Syu`.
 
-- Home **ANI CLI** (`ani` sem argumentos) com busca, gênero, ordenação, Continuar/Populares e mouse
+- Home **ANI CLI** (`ani` sem argumentos) com busca, gênero, ordenação, Continuar/Populares/Novos e mouse
 - Detalhe com episódios, áudio/legenda e player no app
 - Lista de animes + painel de detalhes
 - Busca incremental no topo
@@ -58,12 +58,17 @@ ani --dub "naruto"   # pedir a trilha dublada
 
 - **Continuar**: últimos animes do `ani-hsts`; `⏎` retoma no episódio.
 - **Populares**: 24 resultados do Miruro, com nota/ano/episódios no detalhe.
+- **Novos**: animes da temporada atual, do lançamento mais recente ao mais antigo (datas do AniList).
 - **Gêneros**: os 18 gêneros do AniList; escolher um filtra os resultados.
 - **Busca**: `/` foca o campo; digitar busca com debounce.
 - **Filtros**: gênero, ordenação (Populares/Título/Nota/Ano) e idioma (PT-BR/English).
 - **Mouse**: clique seleciona; clique na linha já selecionada abre; roda do mouse rola.
 
-`↑↓/jk` mover · `/` buscar · `Tab`/`1 2 3` abas · `o` ordenar · `l` idioma · `⏎` abrir · `r` recarregar · `?` ajuda · `q` sair.
+`↑↓/jk` mover · `/` buscar · `Tab`/`1 2 3 4` abas · `o` ordenar · `l` idioma · `⏎` abrir · `r` recarregar · `?` ajuda · `q` sair.
+
+## Novos
+
+A aba **Novos** usa a temporada atual (calculada pelo mês) no filtro do Miruro e as datas de início do AniList para ordenar do lançamento mais recente para o mais antigo. Só entram os já lançados; futuros ficam de fora. Limite: os 24 itens da página do Miruro. Se o AniList falhar, a ordem cai para popularidade e o rodapé avisa.
 
 ## Detalhe e reprodução
 
@@ -121,7 +126,8 @@ O `--dub` direto no ani-cli continua sem escolher idioma; a seleção de verdade
 cmd/ani-home/        home ANI CLI (busca/filtros/mouse) + detalhe
 cmd/ani-menu/        entrada: stdin -> itens, /dev/tty -> TUI, stdout -> seleção
 internal/menu/       protocolo ANI_CLI_MENU (argv, telas, filtro, modo texto)
-internal/miruro/     busca/watch, parser, áudio/legenda via curl-impersonate
+internal/miruro/     busca/watch, temporada, parser, áudio/legenda via curl-impersonate
+internal/anilist/    datas de lançamento da aba Novos
 internal/store/      histórico (ani-hsts) e configuração
 internal/ui/         TUI: menus, home, detalhe, tema e testes
 src/ani-menu.sh      protótipo fzf (fallback e oráculo de paridade)
