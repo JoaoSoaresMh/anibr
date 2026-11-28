@@ -162,6 +162,20 @@ func (f fakeDates) StartDates(context.Context, []int) (map[int]time.Time, error)
 	return map[int]time.Time(f), nil
 }
 
+func TestHomeNewOpensDetail(t *testing.T) {
+	m := homeFixture()
+	m.tab = HomeNew
+	m.cursor = 0
+	next, cmd := m.activate()
+	m = next.(HomeModel)
+	if m.detail == nil {
+		t.Fatal("detalhe não abriu na aba Novos")
+	}
+	if cmd == nil {
+		t.Error("esperava comando de carregamento do detalhe")
+	}
+}
+
 func TestHomeNewTab(t *testing.T) {
 	body, err := os.ReadFile("../../tests/fixtures/home-search.html")
 	if err != nil {

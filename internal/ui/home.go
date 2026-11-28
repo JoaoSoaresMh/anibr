@@ -551,7 +551,7 @@ func (m HomeModel) activate() (tea.Model, tea.Cmd) {
 		m.loading = true
 		m.err = nil
 		return m, m.fetchCmd()
-	case HomePopular:
+	case HomeNew, HomePopular:
 		anime, ok := m.currentAnime()
 		if !ok {
 			return m, nil
