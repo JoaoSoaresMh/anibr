@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 
 	"github.com/joaoh/ani-cli-ui/internal/menu"
 )
@@ -166,5 +167,18 @@ func TestViewRendersPanels(t *testing.T) {
 	narrow.width = 40
 	if v := narrow.View(); !strings.Contains(v, "ani-cli") {
 		t.Error("view estreita não renderizou")
+	}
+}
+
+func TestViewRespectsTerminalWidth(t *testing.T) {
+	long := "1 " + strings.Repeat("Titulo Gigante ", 30)
+	for _, width := range []int{100, 64, 40, 30} {
+		m := New(animes(), []string{long, "2 Curto"})
+		m.width, m.height = width, 24
+		for _, line := range strings.Split(m.View(), "\n") {
+			if w := lipgloss.Width(line); w > width {
+				t.Errorf("largura %d: linha com %d colunas: %q", width, w, line)
+			}
+		}
 	}
 }
