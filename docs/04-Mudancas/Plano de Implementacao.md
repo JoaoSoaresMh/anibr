@@ -35,25 +35,44 @@ Sequência de fases para entregar a UI sem fork, com critérios de aceite verifi
 - [x] Clonar upstream e confirmar paridade com o pacote (`90238a8` == 5.2.0).
 - [x] Mapear funções, variáveis, formatos de dados e fluxos.
 - [x] Criar este vault e validar com `vault_check.py`.
-- [ ] Registrar as 10 respostas de [[Perguntas de Interface]].
+- [x] Registrar as 10 respostas de [[Perguntas de Interface]].
 
 ### Fase 1 — Adapter de menu + wrapper
 
-Entregáveis: `src/ani-menu`, `bin/ani`, symlinks, fixtures, `tests/contract.sh`.
+Decisões aplicáveis: **Go + Bubble Tea**, **lista + painel de detalhes**, **Ayaka**, **confortável**, **híbrido com ajuda `?`**, **busca no topo**, **texto agora**, **mpv padrão**, **6 ações no pós-play**, **entrega incremental**.
 
-- [ ] Implementar `ani-menu` conforme [[Contrato do Menu]] (TUI escolhida após as respostas).
-- [ ] Implementar `bin/ani` exportando `ANI_CLI_MENU` e `ANI_CLI_MENU_FLAGS`.
-- [ ] Criar fixtures reais: busca, animes, episódios, qualidade, pós-play, stdin vazio.
-- [ ] `tests/contract.sh`: cada fixture entra no menu e devolve linha válida.
+#### 1A — Protótipo fzf tematizado
+
+Entregáveis: `src/ani-menu.sh`, `bin/ani`, symlinks, fixtures, `tests/contract.sh`.
+
+- [ ] `src/ani-menu.sh`: tema Ayaka, prompt/header, preview, modo texto quando stdin vazio.
+- [ ] `bin/ani`: exporta `ANI_CLI_MENU` e `ANI_CLI_MENU_FLAGS` e chama `/usr/bin/ani-cli`.
+- [ ] Fixtures reais: busca, animes, episódios, qualidade, pós-play, stdin vazio.
+- [ ] `tests/contract.sh`: cada fixture devolve linha válida, sem decoração.
 - [ ] Teste de fumaça com player falso (sem abrir vídeo).
 - [ ] Symlinks em `~/.local/bin` e validação com `command -v`.
 - [ ] Atualizar [[Mapa de Arquivos]] e esta nota.
 
-Aceite:
-- `ani -S 1 -e 1 "naruto"` chega ao "Playing episode 1" com o player falso.
-- Busca sem query abre o campo de texto da UI.
+Aceite 1A:
+- `ani -S 1 -e 1 "naruto"` chega a "Playing episode 1" com o player falso.
+- Busca sem query abre o campo de texto.
 - Cancelar (Esc) sai sem stack trace e sem "Invalid selection".
 - `/usr/bin/ani-cli` intacto (`pacman -Qkk ani-cli` limpo).
+
+#### 1B — TUI em Go + Bubble Tea
+
+Entregáveis: `go.mod`, `cmd/ani-menu/`, `internal/ui/`, binário `bin/ani-menu`.
+
+- [ ] `go mod init` e estrutura `cmd/` + `internal/ui`.
+- [ ] Layout lista + painel de detalhes, densidade confortável, paleta Ayaka.
+- [ ] Teclas híbridas (setas + vim), `?` com ajuda, `q`/Esc para sair.
+- [ ] Campo de busca fixo no topo com filtro incremental.
+- [ ] Modo texto (stdin vazio), seleção única, intervalo e cancelamento.
+- [ ] Testes `go test` dos parsers de linha e do protocolo.
+- [ ] Trocar o symlink `~/.local/bin/ani-menu` para o binário Go.
+- [ ] Manter `tests/contract.sh` passando (mesmas fixtures).
+
+Aceite 1B: paridade funcional com 1A, sem regressão no contrato; `go vet` limpo; binário único em `bin/ani-menu`.
 
 ### Fase 2 — Player wrapper (opcional)
 

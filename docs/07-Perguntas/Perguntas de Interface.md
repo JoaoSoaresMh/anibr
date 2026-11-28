@@ -28,77 +28,77 @@ Evitar retrabalho: stack, layout, tema, navegação e escopo definem os arquivos
 
 ## Como funciona
 
-As perguntas estão agrupadas por impacto: stack (1), layout (2–4), interação (5–6), dados (7), reprodução (8–9) e escopo (10).
+As perguntas estão agrupadas por impacto: stack (1), layout (2–4), interação (5–6), dados (7), reprodução (8–9) e escopo (10). Todas respondidas; o conjunto forma a especificação da Fase 1.
 
 ### 1. Stack da UI
 
 - A: Go + Bubble Tea (binário único, rápido)
 - B: Python + Textual (iteração rápida, precisa de Python)
 - C: Shell + fzf tematizado (protótipo imediato, menos controle)
-Resposta: **pendente**
+Resposta: **Go + Bubble Tea**
 
 ### 2. Layout dos resultados
 
 - A: lista vertical com painel de detalhes à direita
 - B: duas colunas (lista + episódios)
 - C: lista simples em tela cheia
-Resposta: **pendente**
+Resposta: **Lista + painel de detalhes à direita**
 
 ### 3. Tema visual
 
 - A: herdar Ayaka do kitty (`#36283d`, `#8BB8E9`)
 - B: Catppuccin Mocha
 - C: monocromático/alto contraste
-Resposta: **pendente**
+Resposta: **Herdar Ayaka do kitty** (`#36283d`, `#8BB8E9`, `#60486d`)
 
 ### 4. Densidade
 
 - A: compacta (muitos itens por tela)
 - B: confortável (espaçamento, ícones)
 - C: adaptativa à largura do terminal
-Resposta: **pendente**
+Resposta: **Confortável** (espaçamento e ícones)
 
 ### 5. Navegação e atalhos
 
 - A: vim (`j/k`, `h/l`, `/`, `q`)
 - B: setas + Enter/Esc
 - C: híbrido (ambos) com ajuda `?`
-Resposta: **pendente**
+Resposta: **Híbrido** (setas + vim) com ajuda `?`
 
 ### 6. Busca
 
 - A: campo no topo, filtro incremental
 - B: modal separado
 - C: reaproveitar a busca do ani-cli (query via argumento)
-Resposta: **pendente**
+Resposta: **Campo no topo com filtro incremental**
 
 ### 7. Capas e metadados
 
 - A: só texto na Fase 1
 - B: metadados via AniList/Miruro (exige Fase 3/fork)
 - C: texto agora, gancho para metadados depois
-Resposta: **pendente**
+Resposta: **Texto agora, gancho para metadados na Fase 3**
 
 ### 8. Player
 
 - A: mpv padrão (sem mudanças)
 - B: wrapper de mpv com OSD/atalhos próprios
 - C: player embutido no terminal (experimental)
-Resposta: **pendente**
+Resposta: **mpv padrão**
 
 ### 9. Pós-episódio
 
 - A: manter as 6 ações atuais
 - B: enxugar para `next`/`quit`
 - C: adicionar autoplay do próximo episódio
-Resposta: **pendente**
+Resposta: **Manter as 6 ações atuais**
 
 ### 10. Escopo da primeira entrega
 
 - A: protótipo fzf tematizado (horas)
 - B: TUI completa da Fase 1 (dias)
 - C: incremental: protótipo agora, TUI depois
-Resposta: **pendente**
+Resposta: **Incremental**: protótipo fzf tematizado agora, TUI em Go depois
 
 ## O que pode quebrar se for alterado
 

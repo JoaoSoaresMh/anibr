@@ -7,8 +7,9 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 ## Estado atual
 
 - Upstream `master` `90238a8` (25/11/2026) é **idêntico** ao pacote instalado `ani-cli 5.2-1` do AUR.
-- Nenhum código de UI foi escrito ainda; as 10 decisões de interface estão pendentes em [[Perguntas de Interface]].
-- Fase 1 (adapter de menu) ainda não iniciada; ver [[Plano de Implementacao]].
+- As 10 decisões de interface foram tomadas em [[Perguntas de Interface]]: Go + Bubble Tea, lista + detalhes, paleta Ayaka, densidade confortável, teclas híbridas com `?`, busca no topo, texto sem capas na Fase 1, mpv padrão, 6 ações no pós-play, entrega incremental.
+- Nenhum código de UI foi escrito ainda. Próximo passo: Fase 1A (protótipo fzf) e depois 1B (TUI Go) — ver [[Plano de Implementacao]].
+- Go 1.27.1 já instalado; sem dependência nova para a 1B.
 
 ## Mapa do vault
 

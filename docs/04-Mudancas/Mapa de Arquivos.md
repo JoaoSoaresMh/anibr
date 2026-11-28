@@ -46,22 +46,35 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 |---|---|---|
 | `docs/` | existente | este vault |
 | `.upstream/ani-cli/` | existente (clone raso, ignorado no git) | fonte de consulta |
-| `src/` | vazio | código da UI |
+| `src/` | vazio (será Go na 1B) | código da UI |
 | `bin/` | vazio | executáveis do usuário |
 | `tests/` | vazio | fixtures e testes de contrato |
-| `.gitignore` | a criar | ignora `.upstream/`, temporários |
+| `.gitignore` | criado | ignora `.upstream/`, temporários |
 
-### 3. Arquivos planejados (Fase 1)
+Dependência de build: `go 1.27.1` (`/usr/sbin/go`, já instalado).
+
+### 3. Arquivos planejados (Fase 1A — protótipo fzf)
 
 | Caminho final | Ação | Papel | Depende de |
 |---|---|---|---|
-| `src/ani-menu` | criar | implementa o contrato de menu | [[Contrato do Menu]] |
+| `src/ani-menu.sh` | criar | protótipo do contrato em bash + fzf, tema Ayaka | [[Contrato do Menu]] |
 | `bin/ani` | criar | wrapper: exporta `ANI_CLI_MENU` e chama `/usr/bin/ani-cli` | [[Modulo CLI e Configuracao]] |
 | `~/.local/bin/ani` | symlink | atalho no PATH | `bin/ani` |
-| `~/.local/bin/ani-menu` | symlink | descobrir pelo `command -v` do ani-cli | `src/ani-menu` |
+| `~/.local/bin/ani-menu` | symlink | descoberto pelo `command -v` do ani-cli | `src/ani-menu.sh` |
 | `tests/fixtures/*.stdin` | criar | entradas reais de menu | [[Plano de Testes]] |
 | `tests/contract.sh` | criar | valida protocolo | [[Contrato do Menu]] |
-| `docs/07-Perguntas/Perguntas de Interface.md` | editar | registrar respostas | [[Perguntas de Interface]] |
+
+### 3b. Arquivos planejados (Fase 1B — TUI Go)
+
+| Caminho final | Ação | Papel |
+|---|---|---|
+| `go.mod` / `go.sum` | criar | módulo Go |
+| `cmd/ani-menu/main.go` | criar | entrada do binário e leitura do protocolo |
+| `internal/ui/model.go` | criar | estado Bubble Tea (lista, detalhes, busca, ajuda) |
+| `internal/ui/theme.go` | criar | paleta Ayaka e estilos |
+| `internal/menu/protocol.go` | criar | parse stdin/argv e saída de seleção |
+| `bin/ani-menu` | gerar (`go build`) | binário final |
+| `~/.local/bin/ani-menu` | symlink | troca do protótipo pelo binário |
 
 ### 4. Arquivos planejados (Fase 2, somente se aprovada)
 
