@@ -24,6 +24,7 @@ Concentra as decisões de mídia — qual link tocar, com quais headers, legenda
 - [[Modulo CLI e Configuracao]] — `player_function`, `quality`, `no_detach`
 - [[Modulo Menu e Contrato de UI]] — menu de qualidade e pós-episódio
 - [[Modulo Historico]] — `update_history` após tocar
+- [[Modulo Player Wrapper]] — `src/ani-mpv` corrige os segmentos HLS
 
 ## Quem depende dele
 
@@ -50,7 +51,7 @@ Chama `miruro_media <ep_no> <mode>`; se falhar, `die "No sources found for $mode
 - `ani-skip` gera `--script-opts` quando `--skip`.
 - Espera players anteriores (`wait`).
 - Monta headers `Origin`, flags HLS, `--audio-file`, `--sub-file`, título.
-- `case "$player_function"` cobre `debug`, `android_mpv`, `vlc`, `flatpak mpv`, `mpv`, `iina`, `syncplay`, `download`, `catt`, `iSH` e fallback genérico.
+- `case "$player_function"` cobre `debug`, `android_mpv`, `vlc`, `flatpak mpv`, `mpv`, `iina`, `syncplay`, `download`, `catt`, `iSH` e fallback genérico. O ramo é escolhido pelo **nome** do executável: o wrapper `src/ani-mpv` cai em `*mpv*`, que passa headers e legenda.
 - Com `no_detach=0` (default), mpv roda em background (`nohup ... &`); o menu pós-play aparece imediatamente com fzf e espera o player fechar com menus externos (`[ "$menu_program" != "fzf" ] && wait`, linha 442).
 
 ### 4. Loop pós-episódio (686–707)
@@ -66,7 +67,7 @@ Baixa a legenda com `curl` em `.vtt`; tenta `yt-dlp` (com headers) e cai para `f
 1. **Player em background sem controle**: `nohup ... &` desacopla o processo; sem `--no-detach` não há IPC nem como a UI saber se o vídeo terminou.
 2. **Ordem dos campos de `links`**: `select_quality` lê 6 campos posicionais; qualquer mudança em `miruro_media` desalinha headers e legenda.
 3. **`wait` bloqueante**: com menu customizado, `play_episode` espera o player fechar (linha 442) antes de mostrar o pós-play; um player que não fecha trava o loop.
-4. **Download sem yt-dlp**: sem `yt-dlp`, HLS exige `-extension_picky 0`; remover essa flag quebra streams m3u8 no ffmpeg.
+4. **Download sem yt-dlp**: sem `yt-dlp`, HLS exige `-extension_picky 0`; remover essa flag quebra streams m3u8 no ffmpeg. Na reprodução, a flag vem do wrapper ([[Modulo Player Wrapper]]).
 5. **Nome de arquivo**: `tr '<>:"/\\|?*' '_'` não trata espaços no início/fim nem nomes vazios.
 
 ## Arquivos Relacionados

@@ -67,7 +67,8 @@ cmd/ani-menu/        entrada: stdin -> itens, /dev/tty -> TUI, stdout -> seleç�
 internal/menu/       protocolo ANI_CLI_MENU (argv, telas, filtro, modo texto)
 internal/ui/         modelo Bubble Tea, tema, layout e testes
 src/ani-menu.sh      protótipo fzf (fallback e oráculo de paridade)
-tests/               fixtures, contrato, smoke, e2e por pty
+src/ani-mpv          wrapper do mpv (segmentos HLS com extensão falsa)
+tests/               fixtures, contrato, player, smoke, e2e por pty
 docs/                vault Obsidian com o mapa completo do projeto
 ```
 
@@ -75,9 +76,24 @@ docs/                vault Obsidian com o mapa completo do projeto
 ./build.sh                 # bin/ani-menu
 go test ./... && go vet ./...
 tests/contract.sh          # offline, roda nas duas implementações
+tests/player.sh            # wrapper do mpv e exportação
 tests/smoke.sh naruto      # rede, player falso
 tests/e2e.py naruto        # pty + rede: animes -> episódios -> player -> pós-play
 pacman -Qkk ani-cli        # confirma que o pacote segue intacto
 ```
 
 O mapa do projeto, as decisões e os contratos estão em [`docs/00-Projeto.md`](docs/00-Projeto.md). Leia a nota do módulo antes de mexer em cada parte.
+
+## Solução de problemas
+
+**Tela preta, sem áudio, mas o mpv abre.** O Miruro entrega os segmentos HLS com extensões falsas (`.jpg`, `.html`, `.js`…) e o FFmpeg os recusa. Use `ani`, não `ani-cli` direto: o wrapper `src/ani-mpv` aplica `--demuxer-lavf-o=extension_picky=0`. Detalhes em [`ADR-004`](docs/05-Decisoes/ADR-004%20Segmentos%20HLS%20com%20extensao%20falsa.md). Se rodar `ani-cli` direto, exporte `ANI_CLI_PLAYER=src/ani-mpv` (ou use o wrapper).
+
+**Vídeo toca, mas sem áudio.** Confira o sink padrão:
+
+```bash
+wpctl get-volume @DEFAULT_AUDIO_SINK@     # "MUTED" ou 0.00?
+wpctl set-mute @DEFAULT_AUDIO_SINK@ 0
+wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.3
+```
+
+**O menu pós-episódio demora a aparecer.** É esperado: com menu externo, o ani-cli faz `wait` no player antes de reabrir o menu.

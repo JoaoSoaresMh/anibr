@@ -51,18 +51,19 @@ Evitar edição de arquivos gerenciados pelo pacote e responder rapidamente "ond
 | `internal/menu/` | 1B | protocolo, telas, filtro, modo texto |
 | `internal/ui/` | 1B | modelo Bubble Tea, tema Ayaka, layout e testes |
 | `src/ani-menu.sh` | 1A | protótipo fzf, fallback e oráculo de paridade |
-| `bin/ani` | 1A | wrapper; prefere `bin/ani-menu` |
+| `src/ani-mpv` | 1C | wrapper do mpv que injeta `extension_picky=0` |
+| `bin/ani` | 1A | wrapper; menu Go, player wrapper e fallback fzf |
 | `bin/ani-menu` | 1B | binário gerado, **ignorado no git** |
 | `build.sh` | 1B | compila o binário |
 | `install.sh` | 1A | build + symlinks em `~/.local/bin` |
-| `tests/` | 1A/1B | fixtures, contrato, smoke, e2e e stubs |
+| `tests/` | 1A/1B/1C | fixtures, contrato, smoke, player, e2e e stubs |
 | `.gitignore` | — | ignora `.upstream/`, `bin/ani-menu`, temporários |
 | `~/.local/bin/ani` | 1A | symlink para `bin/ani` |
 | `~/.local/bin/ani-menu` | 1B | symlink para o binário Go |
 
 Dependência de build: `go 1.24+` (máquina tem 1.27.1), Bubble Tea `v1.3.10`, Lip Gloss `v1.1.0`.
 
-Estado em 28/11/2026: symlinks ativos, `ani -V` = 5.2.0, `pacman -Qkk ani-cli` limpo. Sem Go, `install.sh` cai para `src/ani-menu.sh`.
+Estado em 28/11/2026: symlinks ativos, `ani -V` = 5.2.0, `pacman -Qkk ani-cli` limpo. Sem Go, `install.sh` cai para `src/ani-menu.sh`. `src/ani-mpv` não tem symlink: o `bin/ani` o referencia pelo caminho absoluto.
 
 ### 3. Arquivos planejados (Fase 2, somente se aprovada)
 

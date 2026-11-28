@@ -54,12 +54,13 @@ Asserções mínimas:
 
 - `internal/menu`: detecção de tela, parse de `--filter`, leitura de itens com TAB/espaços, filtro com âncoras/negação/AND, emissão da seleção e modo texto.
 - `internal/ui`: filtro incremental, escolha, cancelamento, navegação (`j/k/g/G`), marcas de episódios em ordem original, ajuda e renderização em largura normal/estreita.
+- `tests/player.sh`: wrapper do mpv, flag `extension_picky=0` e exportação em `bin/ani`.
 
 ### 3. Teste de fumaça (com rede, sem vídeo)
 
 1. `tests/bin/mpv` registra os argumentos e sai 0.
 2. Rodar com `PATH=tests/bin:$PATH` e `ANI_CLI_PLAYER=mpv`.
-3. Executar `ani -S 1 -e 1 "naruto"` — `-S 1` escolhe o primeiro anime sem abrir o menu, então o smoke valida o encanamento, não as telas.
+3. Executar `ani -S 1 -e 1 "naruto"` — `-S 1` escolhe o primeiro anime sem abrir o menu, então o smoke valida o encanamento, não as telas (`-e 1-1` viraria range até o fim).
 4. Critérios: aparece `miruro links fetched` e o player falso recebe URL com `--referrer` e `--force-media-title`.
 5. Encerrar com `quit` no menu pós-play.
 
@@ -74,35 +75,32 @@ Asserções mínimas:
 
 É o único teste que exercita teclado de verdade. Sem rede, pule e rode só os offline.
 
-### 5. Teste de fallback
-
-- Rodar `ani-cli` com `stdin` não-TTY e confirmar que `dmenu`/`rofi` assumem (limitação conhecida).
-- Rodar sem `~/.local/bin` no PATH e confirmar mensagem clara de "Program not found".
-
-### 6. Checklist pós-atualização
+### 5. Checklist pós-atualização
 1. `pacman -Q ani-cli` — comparar com a versão testada.
 2. `diff /usr/bin/ani-cli .upstream/ani-cli/ani-cli` — ver o que mudou.
 3. `go test ./... && go vet ./...`.
-4. Reexecutar contrato, fumaça e (se possível) e2e.
+4. Reexecutar contrato, player, fumaça e (se possível) e2e.
 5. Atualizar [[Contrato do Menu]] se `menu()`/`nth()` mudarem.
 6. Registrar a versão validada em [[Plano de Implementacao]].
 
-### 7. Resultado das Fases 1A e 1B (28/11/2026)
+### 6. Resultado das Fases 1A, 1B e 1C (28/11/2026)
 
 ```bash
 go test ./...            # protocolo + modelo — OK
 go vet ./...             # limpo
 tests/contract.sh        # 2 implementações × 9 verificações — OK
+tests/player.sh          # wrapper + exportação — OK
 tests/smoke.sh naruto    # 5 verificações com rede — OK
 tests/e2e.py naruto      # 3 telas + player + saída limpa — OK
+mpv real (120 quadros)   # h264 + aac, sem 403 — OK
 ani -V                   # 5.2.0
 pacman -Qkk ani-cli      # pacote íntegro
 ```
 
-Cobertura real: linha completa de anime, episódio isolado, qualidade, pós-play, título com espaços, prompt fora do stdout, modo texto, cancelamento, fontes resolvidas, player chamado com URL/título/referrer, menu pós-play aberto, navegação por teclas, marcas de episódios e saída limpa.
+Cobertura real: linha completa de anime, episódio isolado, qualidade, pós-play, título com espaços, prompt fora do stdout, modo texto, cancelamento, fontes resolvidas, player chamado com URL/título/referrer, menu pós-play aberto, navegação por teclas, marcas de episódios, saída limpa e decodificação de vídeo/áudio.
 
-### 8. Testes que não faremos agora
-- Fora do escopo atual: reprodução contínua real, download completo e Windows/macOS/Termux.
+### 7. Testes que não faremos agora
+- Fora do escopo atual: reprodução contínua real, download completo, Windows/macOS/Termux e fallback `dmenu`/`rofi` (não instalados).
 
 ## O que pode quebrar se for alterado
 

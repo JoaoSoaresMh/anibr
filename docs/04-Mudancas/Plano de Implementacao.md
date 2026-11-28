@@ -50,10 +50,6 @@ Decisões aplicáveis: **Go + Bubble Tea**, **lista + painel de detalhes**, **Ay
 - [x] Symlinks em `~/.local/bin` e validação com `command -v`.
 - [x] Atualizar [[Mapa de Arquivos]] e esta nota.
 
-Descobertas:
-- `-e 1-1` é range até o último episódio; o smoke usa `-e 1`. Com menu custom, `nohup >/dev/null` descarta o stdout do player, então o teste loga em arquivo.
-- fzf `--filter` é a forma determinística de testar o contrato offline.
-
 Aceite 1A (28/11/2026): busca textual abre, Esc cancela sem erro, player falso recebe o episódio e `pacman -Qkk ani-cli` segue limpo.
 
 #### 1B — TUI em Go + Bubble Tea
@@ -68,20 +64,24 @@ Aceite 1A (28/11/2026): busca textual abre, Esc cancela sem erro, player falso r
 - [x] Manter `tests/contract.sh` passando (mesmas fixtures, agora nas duas implementações).
 - [x] Teste e2e por pty: animes → episódios → player falso → pós-play → saída limpa.
 
-Descobertas durante a 1B:
-- O stdin do menu carrega itens, então a TUI lê teclas e desenha no `/dev/tty`; o stdout só recebe a seleção.
-- `ESC ESC` chega como `alt+esc` no Bubble Tea e é normalizado para `esc`.
-- Testar teclas exige pty; `script` não repassa Enter de forma confiável, então `tests/e2e.py` usa `pty` direto.
-
 Aceite 1B (verificado em 28/11/2026): paridade funcional com 1A, sem regressão no contrato; `go vet` limpo; `go test ./...` verde; binário único em `bin/ani-menu` (3,4 MB).
+
+#### 1C — Reprodução (correção)
+
+- [x] Diagnosticar segmentos com extensão falsa (`not in allowed_segment_extensions`).
+- [x] `src/ani-mpv` com `--demuxer-lavf-o=extension_picky=0`.
+- [x] `bin/ani` exporta o wrapper sem sobrescrever `ANI_CLI_PLAYER` e sem afetar `-d`.
+- [x] `tests/player.sh` e validação headless com mpv real (h264 + aac, sem 403).
+
+Aceite 1C (28/11/2026): `ani "naruto"` reproduz vídeo e áudio; `ani-cli` direto continua sem a correção (documentado). Detalhes em [[Modulo Player Wrapper]] e [[ADR-004 Segmentos HLS com extensao falsa]].
 
 ### Fase 2 — Player wrapper (opcional)
 
-Entregáveis: `src/ani-player`, `~/.config/ani-cli-ui/player.conf`, `bin/ani` ajustado.
+Base: `src/ani-mpv` já existe e repassa tudo (correção 1C). Falta IPC/OSD.
 
-- [ ] Wrapper de mpv com `--input-ipc-server`.
-- [ ] OSD/atalhos próprios (próximo episódio, pular abertura).
-- [ ] Repassar `--referrer`, `Origin`, `--sub-file`, `--audio-file` sem perder nada.
+- [x] Wrapper de mpv repassando `--referrer`, `Origin`, `--sub-file` e `--audio-file`.
+- [ ] Adicionar `--input-ipc-server` e OSD/atalhos (próximo episódio, pular abertura).
+- [ ] `~/.config/ani-cli-ui/player.conf` para flags e atalhos.
 - [ ] Teste com stream real e com `--no-detach`.
 
 Aceite: nenhuma flag do ani-cli é engolida; o menu pós-play continua funcionando; sair do mpv encerra o IPC.

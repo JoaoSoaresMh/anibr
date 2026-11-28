@@ -10,7 +10,9 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 - As 10 decisões de interface foram tomadas em [[Perguntas de Interface]]: Go + Bubble Tea, lista + detalhes, paleta Ayaka, densidade confortável, teclas híbridas com `?`, busca no topo, texto sem capas na Fase 1, mpv padrão, 6 ações no pós-play, entrega incremental.
 - Fase 1A **concluída**: `src/ani-menu.sh` (fzf + Ayaka), wrapper, symlinks, contrato offline e smoke test. Ver [[Modulo UI Prototipo]].
 - Fase 1B **concluída**: TUI em Go/Bubble Tea (`bin/ani-menu`) com lista + detalhes, busca incremental, marcas e ajuda; `~/.local/bin/ani-menu` aponta para o binário. Ver [[Modulo UI TUI]].
-- Testes: `go test ./...`, contrato nas duas implementações, smoke com player falso e e2e por pty — todos verdes em 28/11/2026.
+- Correção 1C **concluída**: o Miruro entrega segmentos HLS com extensão falsa e o mpv não abria (tela preta). `src/ani-mpv` injeta `extension_picky=0`; `bin/ani` o exporta como player. Ver [[Modulo Player Wrapper]].
+- Ambiente: o sink padrão do PipeWire estava mudo/0% e foi desmutado a 30% em 28/11/2026 (não é código).
+- Testes: `go test ./...`, contrato nas duas implementações, smoke com player falso, `tests/player.sh` e e2e por pty — todos verdes em 28/11/2026.
 - Go 1.27.1 instalado; módulo declara `go 1.24.0`.
 
 ## Mapa do vault
@@ -25,6 +27,7 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 - [[Modulo Menu e Contrato de UI]]: `menu()` e `nth()`, o contrato stdin/stdout que permite trocar a interface.
 - [[Modulo UI TUI]]: implementação principal (Go/Bubble Tea), separação tty/stdout e integração.
 - [[Modulo UI Prototipo]]: protótipo da Fase 1A (fzf + Ayaka), mantido como fallback e oráculo de paridade.
+- [[Modulo Player Wrapper]]: `src/ani-mpv`, que corrige os segmentos HLS com extensão falsa.
 - [[Modulo Camada Miruro]]: scraping (busca, episódios, m3u8, tracks) e formato dos IDs.
 - [[Modulo Reproducao e Download]]: seleção de qualidade, montagem do comando do player e download.
 - [[Modulo Historico]]: arquivo `~/.local/state/ani-cli/ani-hsts` e re-resolução de IDs.
@@ -45,6 +48,7 @@ Este vault é a ferramenta de trabalho da implementação: consulte a nota afeta
 - [[ADR-001 UI Externa via ANI_CLI_MENU]]: por que a UI pluga no menu em vez de reescrever o script.
 - [[ADR-002 Sem Fork e Atualizacao por Pacote]]: por que não forkar agora e como manter compatibilidade.
 - [[ADR-003 TUI em Go com UI no tty]]: por que Bubble Tea e como separar dados (stdin/stdout) da interface (`/dev/tty`).
+- [[ADR-004 Segmentos HLS com extensao falsa]]: por que um wrapper de mpv injeta `extension_picky=0`.
 
 ### Testes
 
